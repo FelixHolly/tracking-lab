@@ -62,10 +62,23 @@ class RateLimitFilterTest {
     }
 
     @Test
-    void ignoresPathsOutsideApi() throws Exception {
-        for (int i = 0; i < 500; i++) {
-            assertThat(request("198.51.100.1", "/").passedOn()).isTrue();
+    void limitsEveryPathSoNoSpellingOfAPathEscapes() throws Exception {
+        spend("198.51.100.1", 120);
+        for (String path : new String[] {"/", "/api;x=1/experiments", "//api/x", "/API/x", "/%61pi/x"}) {
+            assertThat(request("198.51.100.1", path).status()).as(path).isEqualTo(429);
         }
-        assertThat(request("198.51.100.1", "/apix").passedOn()).isTrue();
+    }
+
+    @Test
+    void ipv6AddressesInOneSubnetShareALimit() throws Exception {
+        spend("2001:db8:1:2::1", 120);
+        assertThat(request("2001:db8:1:2:ffff:ffff:ffff:ffff", "/api/x").status()).isEqualTo(429);
+        assertThat(request("2001:db8:1:3::1", "/api/x").passedOn()).isTrue();
+    }
+
+    @Test
+    void anUnparseableAddressIsStillLimited() throws Exception {
+        spend("not-an-address", 120);
+        assertThat(request("not-an-address", "/api/x").status()).isEqualTo(429);
     }
 }
