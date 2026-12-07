@@ -9,7 +9,7 @@ const PATHS = [
   '/nope',
 ] as const;
 
-/** Every page of the site. A new page is added here and is then covered by the privacy and accessibility suites. */
+// A page added here is covered by the privacy and the accessibility suite from then on.
 export const PAGES: readonly string[] = LOCALES.flatMap((locale) =>
   PATHS.map((path) => `/${locale}${path}`),
 );

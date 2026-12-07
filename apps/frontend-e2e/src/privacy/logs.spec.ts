@@ -50,8 +50,13 @@ test('no log line holds request data', async ({ page, request }) => {
     const down = await request.get(`${HOSTS.lab}/api/experiments/request-data`);
     expect(down.status()).toBeGreaterThanOrEqual(500);
   } finally {
-    compose('up', '--detach', '--wait', 'backend');
+    // "start", not "up": the container must come back exactly as the stack was started.
+    compose('start', 'backend');
   }
+  await expect(async () => {
+    const up = await request.get(`${HOSTS.lab}/api/experiments/request-data`);
+    expect(up.status()).toBe(200);
+  }).toPass({ timeout: 60_000 });
 
   const logs = compose('logs', '--no-color');
   expect(logs).not.toContain(PROBE);

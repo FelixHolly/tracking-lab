@@ -93,7 +93,7 @@ function languageTags(acceptLanguage: string): string[] {
     .filter((tag) => tag !== '');
 }
 
-// The browser tells every page which page linked to it. Our own pages are not news.
+// The browser tells every page which page linked to it. Links within this site are left out.
 function previousSite(): string | undefined {
   try {
     const { hostname } = new URL(document.referrer);
