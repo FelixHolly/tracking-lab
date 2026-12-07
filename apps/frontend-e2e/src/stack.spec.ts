@@ -96,22 +96,3 @@ test('unknown path shows the not-found page in its language', async ({
   expect(other.status()).toBe(404);
   expect(await other.text()).toContain('This page does not exist');
 });
-
-test('the browser trusts the local certificate', async ({
-  browser,
-  browserName,
-}) => {
-  // Chromium and WebKit skip their HTTP cache on an untrusted certificate, which hides cache tracking.
-  test.skip(browserName === 'firefox', 'Firefox caches either way');
-  const context = await browser.newContext({ ignoreHTTPSErrors: false });
-  try {
-    const page = await context.newPage();
-    const response = await page.goto(`${HOSTS.lab}/en/not-found`);
-    expect(
-      response?.ok(),
-      'see "Trust the local certificate" in the README',
-    ).toBe(true);
-  } finally {
-    await context.close();
-  }
-});

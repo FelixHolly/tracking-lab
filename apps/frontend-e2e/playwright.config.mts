@@ -7,8 +7,7 @@ export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),
   globalSetup: './src/global-setup.ts',
   use: {
-    baseURL: 'https://lab.test',
-    ignoreHTTPSErrors: true,
+    baseURL: 'https://lab.localhost',
     trace: 'on-first-retry',
   },
   projects: [
@@ -20,7 +19,8 @@ export default defineConfig({
     {
       name: 'firefox',
       testIgnore: LOGS_SPEC,
-      use: { ...devices['Desktop Firefox'] },
+      // Playwright's Firefox has no way to trust the local authority, and it caches either way.
+      use: { ...devices['Desktop Firefox'], ignoreHTTPSErrors: true },
     },
     {
       name: 'webkit',

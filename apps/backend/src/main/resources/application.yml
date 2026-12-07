@@ -12,10 +12,10 @@ management:
 trackinglab:
   site-name: Tracking Lab
   sites:
-    lab: lab.test
-    news: news.test
-    shop: shop.test
-    tracker: tracker.test
+    lab: lab.localhost
+    news: news.localhost
+    shop: shop.localhost
+    tracker: tracker.localhost
   store:
     lifetime: 60m
     max-entries: 100000

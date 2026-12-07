@@ -56,19 +56,9 @@ jobs:
 
       - run: npm ci
 
-      - name: Point the four local hostnames at this machine
-        run: echo "127.0.0.1 lab.test news.test shop.test tracker.test" | sudo tee -a /etc/hosts
-
-      - run: npx playwright install --with-deps
-
       - run: npm run stack:up
 
-      - name: Trust the local certificate
-        run: |
-          sudo apt-get install --yes libnss3-tools
-          tools/local/trust-local-ca.sh
-
-      - run: npx nx e2e frontend-e2e
+      - run: npm run e2e
 
       - uses: actions/upload-artifact@v7
         if: failure()

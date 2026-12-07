@@ -19,7 +19,7 @@ class RequestDataControllerTest {
     @Test
     void echoesTheRequest() throws Exception {
         mvc.perform(get(REQUEST_DATA)
-                        .header("Host", "lab.test")
+                        .header("Host", "lab.localhost")
                         .header("User-Agent", "ProbeBrowser/1.0")
                         .header("Accept-Language", "de-DE,de;q=0.9")
                         .header("Sec-GPC", "1")
@@ -39,7 +39,7 @@ class RequestDataControllerTest {
 
     @Test
     void unknownFieldsAreAbsentFromTheJson() throws Exception {
-        mvc.perform(get(REQUEST_DATA).header("Host", "lab.test"))
+        mvc.perform(get(REQUEST_DATA).header("Host", "lab.localhost"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.city").doesNotExist())
                 .andExpect(jsonPath("$.countryCode").doesNotExist())
@@ -50,6 +50,6 @@ class RequestDataControllerTest {
 
     @Test
     void notReachableOnTheTrackerHost() throws Exception {
-        mvc.perform(get(REQUEST_DATA).header("Host", "tracker.test")).andExpect(status().isNotFound());
+        mvc.perform(get(REQUEST_DATA).header("Host", "tracker.localhost")).andExpect(status().isNotFound());
     }
 }

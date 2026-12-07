@@ -11,15 +11,21 @@ services:
       - '80:80'
       - '443:443'
     environment:
-      LAB_HOST: ${LAB_HOST:-lab.test}
-      NEWS_HOST: ${NEWS_HOST:-news.test}
-      SHOP_HOST: ${SHOP_HOST:-shop.test}
-      TRACKER_HOST: ${TRACKER_HOST:-tracker.test}
+      LAB_HOST: ${LAB_HOST:-lab.localhost}
+      NEWS_HOST: ${NEWS_HOST:-news.localhost}
+      SHOP_HOST: ${SHOP_HOST:-shop.localhost}
+      TRACKER_HOST: ${TRACKER_HOST:-tracker.localhost}
       TLS_DIRECTIVE: ${TLS_DIRECTIVE-tls internal}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./dist/apps/frontend/browser:/srv/lab:ro
       - caddy_data:/data
+    # For the test container, which shares this network: Node does not resolve *.localhost itself
+    extra_hosts:
+      - '${LAB_HOST:-lab.localhost}:127.0.0.1'
+      - '${NEWS_HOST:-news.localhost}:127.0.0.1'
+      - '${SHOP_HOST:-shop.localhost}:127.0.0.1'
+      - '${TRACKER_HOST:-tracker.localhost}:127.0.0.1'
     depends_on:
       backend:
         condition: service_healthy
@@ -30,10 +36,10 @@ services:
       context: .
       dockerfile: docker/backend/Dockerfile
     environment:
-      TRACKINGLAB_SITES_LAB: ${LAB_HOST:-lab.test}
-      TRACKINGLAB_SITES_NEWS: ${NEWS_HOST:-news.test}
-      TRACKINGLAB_SITES_SHOP: ${SHOP_HOST:-shop.test}
-      TRACKINGLAB_SITES_TRACKER: ${TRACKER_HOST:-tracker.test}
+      TRACKINGLAB_SITES_LAB: ${LAB_HOST:-lab.localhost}
+      TRACKINGLAB_SITES_NEWS: ${NEWS_HOST:-news.localhost}
+      TRACKINGLAB_SITES_SHOP: ${SHOP_HOST:-shop.localhost}
+      TRACKINGLAB_SITES_TRACKER: ${TRACKER_HOST:-tracker.localhost}
       TRACKINGLAB_RATE_LIMIT_REQUESTS_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
       TRACKINGLAB_GEO_CITY_DATABASE: /data/dbip-city-lite.mmdb
       TRACKINGLAB_GEO_ASN_DATABASE: /data/dbip-asn-lite.mmdb
@@ -45,6 +51,21 @@ services:
       timeout: 3s
       retries: 20
     logging: *small-logs
+
+  e2e:
+    profiles: [e2e]
+    build: docker/e2e
+    # Browsers send *.localhost to their own loopback interface, so the tests run on Caddy's
+    network_mode: service:caddy
+    init: true
+    ipc: host
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      PLAYWRIGHT_HTML_OPEN: never
+    volumes:
+      - .:/work
+      - caddy_data:/caddy-data:ro
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   caddy_data:

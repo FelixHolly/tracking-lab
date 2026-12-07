@@ -80,20 +80,22 @@ You need Node 24, Java 21 and Docker.
 npm ci
 ```
 
-The cross-site experiments need four hostnames. Point them at your machine once:
-
-```sh
-sudo sh -c 'echo "127.0.0.1 lab.test news.test shop.test tracker.test" >> /etc/hosts'
-```
-
 Build the front end and start Caddy and the backend:
 
 ```sh
 npm run stack:up
 ```
 
-Caddy creates its own certificate authority for the four hostnames. Make your browsers trust
-it once:
+Then open <https://lab.localhost/>. The stack answers on four hostnames: `lab.localhost` is
+the lab, and `news.localhost`, `shop.localhost` and `tracker.localhost` play the other sites
+for the cross-site experiments. Names ending in `.localhost` always point at your own
+machine, so there is nothing to set up.
+
+Caddy signs the four hostnames with its own certificate authority, which your browser does
+not know. You can click through the warning, with one catch: Chromium and Safari do not use
+their HTTP cache on a connection with an untrusted certificate, so the ETag experiment
+reports that your browser is protected when it is not. To see the real result, make your
+browsers trust the authority:
 
 ```sh
 tools/local/trust-local-ca.sh
@@ -101,16 +103,10 @@ tools/local/trust-local-ca.sh
 
 On Linux the script needs `certutil` from the package `libnss3-tools`.
 
-This step matters for more than the warning page. Chromium and WebKit do not use their HTTP
-cache on a connection with an untrusted certificate, so the ETag experiment would report
-that your browser is protected when it is not.
-
 The authority's private key stays in the Docker volume `caddy_data` on your machine. Whoever
 holds that key could impersonate any website to a browser that trusts it. When you are done
 with the project, remove the trust entry (on macOS: search for "Caddy Local Authority" in
 Keychain Access) and delete the volume with `docker compose down --volumes`.
-
-Then open <https://lab.test/>.
 
 To see an approximate location and network operator for your address, download the free
 location databases before starting the stack:
@@ -126,10 +122,13 @@ Stop the stack with `npm run stack:down`.
 ```sh
 npx nx run-many -t lint test build   # front end, backend and end-to-end lint
 npm run test:tools                   # the build tooling
-npx nx e2e frontend-e2e              # browser tests against the running stack
+npm run e2e                          # browser tests against the running stack
 ```
 
-The browser tests need the running stack, the hosts entry and the trusted certificate.
+The browser tests run in a container next to the running stack. The container brings the
+three browsers and trusts the stack's certificate authority on its own, so the tests change
+nothing on your machine. It is given the Docker socket, because the log test stops the
+backend and reads the logs of the stack.
 
 ### Working on one side only
 

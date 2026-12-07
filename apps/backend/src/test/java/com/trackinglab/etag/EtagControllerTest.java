@@ -25,7 +25,7 @@ class EtagControllerTest {
             new EtagController(new EtagService(StoreTesting.factory(new FakeTicker()), new KeyedHasher())));
 
     private String firstValidator() throws Exception {
-        MvcResult result = mvc.perform(get(RESOURCE).header("Host", "lab.test"))
+        MvcResult result = mvc.perform(get(RESOURCE).header("Host", "lab.localhost"))
                 .andExpect(status().isOk())
                 .andReturn();
         return result.getResponse().getHeader("ETag");
@@ -37,7 +37,7 @@ class EtagControllerTest {
 
     @Test
     void firstRequestStoresAValidator() throws Exception {
-        MvcResult result = mvc.perform(get(RESOURCE).header("Host", "lab.test"))
+        MvcResult result = mvc.perform(get(RESOURCE).header("Host", "lab.localhost"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-cache, private"))
                 .andExpect(header().doesNotExist("Set-Cookie"))
@@ -51,7 +51,7 @@ class EtagControllerTest {
     @Test
     void revalidationIsNotModified() throws Exception {
         String validator = firstValidator();
-        mvc.perform(get(RESOURCE).header("Host", "lab.test").header("If-None-Match", validator))
+        mvc.perform(get(RESOURCE).header("Host", "lab.localhost").header("If-None-Match", validator))
                 .andExpect(status().isNotModified())
                 .andExpect(header().string("ETag", validator))
                 .andExpect(header().string("Cache-Control", "no-cache, private"))
@@ -61,8 +61,8 @@ class EtagControllerTest {
     @Test
     void sightingsReportVisits() throws Exception {
         String validator = firstValidator();
-        mvc.perform(get(RESOURCE).header("Host", "lab.test").header("If-None-Match", validator));
-        mvc.perform(get(SIGHTINGS).param("token", tokenOf(validator)).header("Host", "lab.test"))
+        mvc.perform(get(RESOURCE).header("Host", "lab.localhost").header("If-None-Match", validator));
+        mvc.perform(get(SIGHTINGS).param("token", tokenOf(validator)).header("Host", "lab.localhost"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.visits").value(2))
@@ -71,28 +71,28 @@ class EtagControllerTest {
 
     @Test
     void sightingsOfUnknownOrMalformedTokenAreNotFound() throws Exception {
-        mvc.perform(get(SIGHTINGS).param("token", "AAAAAAAAAAAAAAAAAAAAAA").header("Host", "lab.test"))
+        mvc.perform(get(SIGHTINGS).param("token", "AAAAAAAAAAAAAAAAAAAAAA").header("Host", "lab.localhost"))
                 .andExpect(status().isNotFound());
-        mvc.perform(get(SIGHTINGS).param("token", "<script>").header("Host", "lab.test"))
+        mvc.perform(get(SIGHTINGS).param("token", "<script>").header("Host", "lab.localhost"))
                 .andExpect(status().isNotFound());
-        mvc.perform(get(SIGHTINGS).header("Host", "lab.test")).andExpect(status().isNotFound());
+        mvc.perform(get(SIGHTINGS).header("Host", "lab.localhost")).andExpect(status().isNotFound());
     }
 
     @Test
     void deleteClearsTheCacheAndAlwaysSucceeds() throws Exception {
         String token = tokenOf(firstValidator());
-        mvc.perform(delete(SIGHTINGS).param("token", token).header("Host", "lab.test"))
+        mvc.perform(delete(SIGHTINGS).param("token", token).header("Host", "lab.localhost"))
                 .andExpect(status().isNoContent())
                 .andExpect(header().string("Clear-Site-Data", "\"cache\""));
-        mvc.perform(get(SIGHTINGS).param("token", token).header("Host", "lab.test"))
+        mvc.perform(get(SIGHTINGS).param("token", token).header("Host", "lab.localhost"))
                 .andExpect(status().isNotFound());
-        mvc.perform(delete(SIGHTINGS).param("token", "nope").header("Host", "lab.test"))
+        mvc.perform(delete(SIGHTINGS).param("token", "nope").header("Host", "lab.localhost"))
                 .andExpect(status().isNoContent());
-        mvc.perform(delete(SIGHTINGS).header("Host", "lab.test")).andExpect(status().isNoContent());
+        mvc.perform(delete(SIGHTINGS).header("Host", "lab.localhost")).andExpect(status().isNoContent());
     }
 
     @Test
     void notReachableOnTheTrackerHost() throws Exception {
-        mvc.perform(get(RESOURCE).header("Host", "tracker.test")).andExpect(status().isNotFound());
+        mvc.perform(get(RESOURCE).header("Host", "tracker.localhost")).andExpect(status().isNotFound());
     }
 }

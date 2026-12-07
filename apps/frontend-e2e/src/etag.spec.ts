@@ -1,8 +1,14 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, TestInfo } from '@playwright/test';
 import { expectedOutcome } from './expected-outcomes';
 import { expect, test } from './fixtures';
 
 const runner = (page: Page): Locator => page.locator('app-experiment-runner');
+
+const skipUnlessRecognised = (testInfo: TestInfo): void =>
+  test.skip(
+    expectedOutcome(testInfo.project.name, 'etag') !== 'exposed',
+    'this engine does not reuse its copy',
+  );
 
 async function run(page: Page, label: string): Promise<void> {
   await page.getByRole('button', { name: label }).click();
@@ -27,10 +33,7 @@ test.describe('the cache validator experiment', () => {
   test('a recognised browser sees the header it sent', async ({
     page,
   }, testInfo) => {
-    test.skip(
-      expectedOutcome(testInfo.project.name, 'etag') !== 'exposed',
-      'this engine does not reuse its copy',
-    );
+    skipUnlessRecognised(testInfo);
     await run(page, 'Run this on my browser');
     await expect(page.locator('.headline')).toContainText(
       'seen this number 2 times',
@@ -38,13 +41,17 @@ test.describe('the cache validator experiment', () => {
     await expect(page.getByText('If-None-Match:')).toBeVisible();
   });
 
-  test('check again counts one more visit', async ({ page }) => {
+  test('check again counts one more visit', async ({ page }, testInfo) => {
+    skipUnlessRecognised(testInfo);
     await run(page, 'Run this on my browser');
     await page.getByRole('button', { name: 'Check again' }).click();
     await expect(page.locator('.headline')).toContainText('3 times');
   });
 
-  test('the browser is recognised after a reload', async ({ page }) => {
+  test('the browser is recognised after a reload', async ({
+    page,
+  }, testInfo) => {
+    skipUnlessRecognised(testInfo);
     await run(page, 'Run this on my browser');
     await page.getByRole('button', { name: 'Check again' }).click();
     await expect(page.locator('.headline')).toContainText('3 times');
@@ -119,4 +126,27 @@ test('the next experiment starts without the result of the previous one', async 
   ).toBeVisible();
   await expect(runner(page)).not.toHaveAttribute('data-outcome', /.*/);
   await expect(page.locator('.folder')).toHaveCount(0);
+});
+
+test('WebKit is recognised outside a private window', async ({
+  playwright,
+  browserName,
+  baseURL,
+}, testInfo) => {
+  test.skip(browserName !== 'webkit', 'the other engines cache by default');
+  const context = await playwright.webkit.launchPersistentContext(
+    testInfo.outputPath('profile'),
+    { baseURL },
+  );
+  try {
+    const page = await context.newPage();
+    await page.goto('/en/lab/etag');
+    await run(page, 'Run this on my browser');
+    await expect(runner(page)).toHaveAttribute('data-outcome', 'exposed');
+    await expect(page.locator('.headline')).toContainText(
+      'seen this number 2 times',
+    );
+  } finally {
+    await context.close();
+  }
 });

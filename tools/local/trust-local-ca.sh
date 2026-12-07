@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes the browsers on this machine trust the certificate authority of the local stack.
-# Chromium and WebKit skip their HTTP cache on an untrusted certificate, which hides cache tracking.
+# Chromium and Safari skip their HTTP cache on an untrusted certificate, which hides cache tracking.
 set -eu
 
 cd "$(dirname "$0")/../.."

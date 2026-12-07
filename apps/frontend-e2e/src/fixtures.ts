@@ -1,10 +1,10 @@
 import { test as base, expect } from '@playwright/test';
 
 export const HOSTS = {
-  lab: 'https://lab.test',
-  news: 'https://news.test',
-  shop: 'https://shop.test',
-  tracker: 'https://tracker.test',
+  lab: 'https://lab.localhost',
+  news: 'https://news.localhost',
+  shop: 'https://shop.localhost',
+  tracker: 'https://tracker.localhost',
 } as const;
 
 const OWN_HOSTNAMES: readonly string[] = Object.values(HOSTS).map(

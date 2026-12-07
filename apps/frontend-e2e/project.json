@@ -4,5 +4,9 @@
   "projectType": "application",
   "sourceRoot": "apps/frontend-e2e/src",
   "implicitDependencies": ["frontend"],
-  "targets": {}
+  "targets": {
+    "e2e": {
+      "command": "docker compose run --rm --no-deps --build e2e"
+    }
+  }
 }

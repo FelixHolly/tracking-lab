@@ -1,9 +1,9 @@
 import { request } from '@playwright/test';
 
 export default async function globalSetup(): Promise<void> {
-  const context = await request.newContext({ ignoreHTTPSErrors: true });
+  const context = await request.newContext();
   try {
-    const response = await context.get('https://lab.test/', {
+    const response = await context.get('https://lab.localhost/', {
       maxRedirects: 0,
     });
     if (response.status() !== 302) {

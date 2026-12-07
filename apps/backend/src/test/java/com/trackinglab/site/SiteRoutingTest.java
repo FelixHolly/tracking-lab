@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 class SiteRoutingTest {
 
-    private static final String[] ALL_HOSTS = {"lab.test", "news.test", "shop.test", "tracker.test"};
+    private static final String[] ALL_HOSTS = {"lab.localhost", "news.localhost", "shop.localhost", "tracker.localhost"};
 
     private MockMvc mvc;
 
@@ -39,7 +39,7 @@ class SiteRoutingTest {
 
     @BeforeEach
     void setUp() {
-        SitesProperties sites = new SitesProperties("lab.test", "news.test", "shop.test", "tracker.test");
+        SitesProperties sites = new SitesProperties("lab.localhost", "news.localhost", "shop.localhost", "tracker.localhost");
         mvc = MockMvcBuilders.standaloneSetup(
                         new LabProbe(),
                         new BareProbe(),
@@ -58,8 +58,8 @@ class SiteRoutingTest {
 
     @Test
     void labEndpointIsNotFoundOnOtherHosts() throws Exception {
-        mvc.perform(get("/probe/lab").header("Host", "lab.test")).andExpect(status().isOk());
-        for (String host : new String[] {"tracker.test", "news.test", "shop.test"}) {
+        mvc.perform(get("/probe/lab").header("Host", "lab.localhost")).andExpect(status().isOk());
+        for (String host : new String[] {"tracker.localhost", "news.localhost", "shop.localhost"}) {
             mvc.perform(get("/probe/lab").header("Host", host)).andExpect(status().isNotFound());
         }
     }
@@ -73,24 +73,24 @@ class SiteRoutingTest {
 
     @Test
     void demoSiteHomeNamesItsRole() throws Exception {
-        mvc.perform(get("/").header("Host", "tracker.test"))
+        mvc.perform(get("/").header("Host", "tracker.localhost"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("plays the tracker")))
                 .andExpect(content().string(containsString("Tracking Lab")))
-                .andExpect(content().string(containsString("https://lab.test")))
+                .andExpect(content().string(containsString("https://lab.localhost")))
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(header().doesNotExist("Set-Cookie"));
-        mvc.perform(get("/").header("Host", "news.test"))
+        mvc.perform(get("/").header("Host", "news.localhost"))
                 .andExpect(content().string(containsString("plays a news site")));
-        mvc.perform(get("/").header("Host", "shop.test"))
+        mvc.perform(get("/").header("Host", "shop.localhost"))
                 .andExpect(content().string(containsString("plays a shop")));
-        mvc.perform(get("/").header("Host", "lab.test")).andExpect(status().isNotFound());
+        mvc.perform(get("/").header("Host", "lab.localhost")).andExpect(status().isNotFound());
     }
 
     @Test
     void otherPathsOnDemoHostsAreNotFound() throws Exception {
         for (String path : new String[] {"/anything", "/api/experiments/etag/resource"}) {
-            mvc.perform(get(path).header("Host", "tracker.test"))
+            mvc.perform(get(path).header("Host", "tracker.localhost"))
                     .andExpect(status().isNotFound())
                     .andExpect(header().doesNotExist("Set-Cookie"));
         }

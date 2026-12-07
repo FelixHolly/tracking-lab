@@ -2,14 +2,15 @@ export type Engine = 'chromium' | 'firefox' | 'webkit';
 
 export type ExpectedOutcome = 'exposed' | 'protected' | 'inconclusive';
 
-// What each engine does with its default settings. A change here is a finding about a browser.
+// What each engine does as Playwright starts it. A change here is a finding about a browser.
+// WebKit runs like a private window, which keeps no HTTP cache; a normal window is exposed.
 export const EXPECTED_OUTCOMES: Record<
   Engine,
   Partial<Record<string, ExpectedOutcome>>
 > = {
   chromium: { etag: 'exposed' },
   firefox: { etag: 'exposed' },
-  webkit: { etag: 'exposed' },
+  webkit: { etag: 'protected' },
 };
 
 export function expectedOutcome(
