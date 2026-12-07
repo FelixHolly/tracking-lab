@@ -69,6 +69,7 @@ const isEntry = (value: unknown): value is DossierEntry =>
   isTechniqueId(value['techniqueId']) &&
   typeof value['step'] === 'number' &&
   typeof value['ranAt'] === 'string' &&
+  !Number.isNaN(Date.parse(value['ranAt'])) &&
   isOneOf(OUTCOME_KINDS, value['outcome']) &&
   Array.isArray(value['facts']) &&
   value['facts'].every(isFact) &&

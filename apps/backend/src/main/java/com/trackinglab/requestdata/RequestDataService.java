@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 @Service
 class RequestDataService {
 
-    private static final Pattern ADDRESS_LITERAL = Pattern.compile("[0-9A-Fa-f:.]{2,45}");
+    private static final Pattern ADDRESS_LITERAL = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){3}|[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*");
     private static final int LONGEST_HEADER = 512;
 
     private final LocationLookup lookup;
@@ -39,7 +39,7 @@ class RequestDataService {
                 "1".equals(secGpc));
     }
 
-    // The pattern lets only address literals through, so getByName never asks a name server.
+    // Only an address literal gets this far, and for a literal getByName asks no name server.
     private static Optional<InetAddress> parse(String remoteAddress) {
         if (remoteAddress == null || !ADDRESS_LITERAL.matcher(remoteAddress).matches()) {
             return Optional.empty();

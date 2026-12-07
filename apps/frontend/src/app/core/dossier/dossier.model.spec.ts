@@ -26,6 +26,7 @@ describe('parseDossier', () => {
     const raw = JSON.stringify([
       etag,
       { ...etag, techniqueId: 'nope' },
+      { ...etag, ranAt: 'yesterday' },
       { ...etag, facts: 'x' },
       {
         ...etag,

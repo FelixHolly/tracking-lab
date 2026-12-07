@@ -2,6 +2,8 @@ package com.trackinglab.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import org.junit.jupiter.api.Test;
 
 class KeyedHasherTest {
@@ -26,8 +28,8 @@ class KeyedHasherTest {
         KeyedHash hash = new KeyedHasher().hash(ADDRESS);
         assertThat(hash.toString()).isEqualTo("KeyedHash");
         assertThat(KeyedHash.class.getDeclaredMethods())
-                .filteredOn(method -> java.lang.reflect.Modifier.isPublic(method.getModifiers()))
-                .extracting(java.lang.reflect.Method::getName)
+                .filteredOn(method -> Modifier.isPublic(method.getModifiers()))
+                .extracting(Method::getName)
                 .containsExactlyInAnyOrder("equals", "hashCode", "toString");
     }
 }

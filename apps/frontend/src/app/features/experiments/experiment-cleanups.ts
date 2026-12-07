@@ -7,12 +7,12 @@ export function provideExperimentCleanups(): Provider {
     provide: TECHNIQUE_CLEANUPS,
     useFactory: () =>
       Object.fromEntries(
-        Object.entries(EXPERIMENTS).map(
-          ([id, entry]): [string, CleanupLoader] => [
+        Object.entries(EXPERIMENTS)
+          .filter(([, entry]) => entry.definition.disclosure.storesOnServer)
+          .map(([id, entry]): [string, CleanupLoader] => [
             id,
             () => entry.load().then((technique) => technique.cleanup),
-          ],
-        ),
+          ]),
       ),
   };
 }

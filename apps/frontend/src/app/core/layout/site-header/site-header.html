@@ -3,7 +3,7 @@
   <nav class="languages" [attr.aria-label]="text().languageSwitch">
     @for (language of languages(); track language.locale) {
     <a
-      [href]="language.path"
+      [routerLink]="language.link"
       [attr.hreflang]="language.locale"
       [attr.lang]="language.locale"
       [attr.aria-current]="language.current ? 'true' : null"

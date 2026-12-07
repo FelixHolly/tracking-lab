@@ -6,14 +6,29 @@ import { EXPERIMENTS } from '../experiment-registry';
 import { ETAG_DEFINITION } from '../etag/etag.definition';
 
 describe('ExperimentPage', () => {
+  let harness: RouterTestingHarness;
+
   async function open(url: string): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       providers: [provideRouter(appRoutes, withComponentInputBinding())],
     });
-    const harness = await RouterTestingHarness.create(url);
+    harness = await RouterTestingHarness.create(url);
     await harness.fixture.whenStable();
     return harness.routeNativeElement as HTMLElement;
   }
+
+  it('changes language in place', async () => {
+    await open('/en/lab/etag');
+    await harness.navigateByUrl('/de/lab/etag');
+    await harness.fixture.whenStable();
+    const page = harness.routeNativeElement as HTMLElement;
+    expect(page.querySelector('.technical-name')?.textContent).toBe(
+      'ETag-Tracking',
+    );
+    expect(page.querySelector('summary')?.textContent?.trim()).toBe(
+      'So funktioniert es, mit dem Code',
+    );
+  });
 
   it('shows step, act, title and technical name', async () => {
     const page = await open('/en/lab/etag');

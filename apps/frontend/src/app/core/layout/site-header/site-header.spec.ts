@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   ETAG_ENTRY,
@@ -31,6 +31,15 @@ describe('SiteHeader', () => {
       ['en', '/en/lab/etag'],
       ['de', '/de/lab/etag'],
     ]);
+  });
+
+  it('changes language without leaving the page', async () => {
+    const host = await render('/en/lab/etag?x=1#how');
+    const german = host.querySelector<HTMLAnchorElement>('a[hreflang="de"]');
+    expect(german?.getAttribute('href')).toBe('/de/lab/etag?x=1#how');
+    german?.click();
+    await new Promise((done) => setTimeout(done));
+    expect(TestBed.inject(Router).url).toBe('/de/lab/etag?x=1#how');
   });
 
   it('marks exactly the current language', async () => {

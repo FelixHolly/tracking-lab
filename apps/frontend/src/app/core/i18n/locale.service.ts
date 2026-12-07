@@ -19,7 +19,7 @@ export class LocaleService {
       filter((event) => event instanceof NavigationEnd),
       map(() => this.router.url),
     ),
-    { initialValue: this.router.url },
+    { initialValue: this.initialUrl() },
   );
 
   readonly locale = computed<Locale>(() => {
@@ -33,6 +33,15 @@ export class LocaleService {
     effect(() => {
       this.document.documentElement.lang = this.locale();
     });
+  }
+
+  // Before the first navigation ends the router still reports "/", which would render English first.
+  private initialUrl(): string {
+    if (this.router.navigated) {
+      return this.router.url;
+    }
+    const { pathname, search, hash } = this.document.location;
+    return `${pathname}${search}${hash}`;
   }
 
   pathIn(target: Locale): string {

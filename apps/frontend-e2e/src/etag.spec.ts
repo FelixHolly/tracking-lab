@@ -75,8 +75,21 @@ test.describe('the cache validator experiment', () => {
 
   test('the result survives a language switch', async ({ page }) => {
     await run(page, 'Run this on my browser');
+    const outcome = await runner(page).getAttribute('data-outcome');
     await page.getByRole('link', { name: 'Deutsch' }).click();
     await expect(page).toHaveURL(/\/de\/lab\/etag$/);
+    await expect(runner(page)).toHaveAttribute('data-outcome', outcome ?? '');
+    await expect(
+      page.getByRole('button', { name: 'Noch einmal prüfen' }),
+    ).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  });
+
+  test('an earlier result is still named after a reload in German', async ({
+    page,
+  }) => {
+    await run(page, 'Run this on my browser');
+    await page.goto('/de/lab/etag');
     await expect(page.locator('.earlier')).toContainText(
       /Hat in deinem Browser funktioniert|Von deinem Browser gestoppt/,
     );
@@ -92,4 +105,18 @@ test('the cache validator experiment works in German', async ({
     'data-outcome',
     expectedOutcome(testInfo.project.name, 'etag'),
   );
+});
+
+test('the next experiment starts without the result of the previous one', async ({
+  page,
+}) => {
+  await page.goto('/en/lab/request-data');
+  await run(page, 'Run this on my browser');
+  await page.getByRole('link', { name: /^Next:/ }).click();
+  await expect(page).toHaveURL(/\/en\/lab\/etag$/);
+  await expect(
+    page.getByRole('button', { name: 'Run this on my browser' }),
+  ).toBeVisible();
+  await expect(runner(page)).not.toHaveAttribute('data-outcome', /.*/);
+  await expect(page.locator('.folder')).toHaveCount(0);
 });

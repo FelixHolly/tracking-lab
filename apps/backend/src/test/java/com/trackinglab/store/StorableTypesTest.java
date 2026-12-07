@@ -1,5 +1,6 @@
 package com.trackinglab.store;
 
+import java.time.Duration;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -53,7 +54,7 @@ class StorableTypesTest {
     @Test
     void theFactoryRefusesAnUnsafeRecord() {
         ExpiringStoreFactory factory = new ExpiringStoreFactory(
-                new StoreProperties(java.time.Duration.ofMinutes(60), 10), new FakeTicker());
+                new StoreProperties(Duration.ofMinutes(60), 10), new FakeTicker());
         assertThatThrownBy(() -> factory.create(Bad.class)).isInstanceOf(IllegalArgumentException.class);
     }
 }

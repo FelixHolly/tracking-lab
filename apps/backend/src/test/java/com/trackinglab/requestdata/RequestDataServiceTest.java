@@ -100,6 +100,15 @@ class RequestDataServiceTest {
     }
 
     @Test
+    void aHostNameIsNeverLookedUp() {
+        RequestData data = service.describe("cafe.de", "", "", null);
+
+        assertThat(data.ipAddress()).isEqualTo("cafe.de");
+        assertThat(data.city()).isNull();
+        assertThat(data.network()).isNull();
+    }
+
+    @Test
     void aMissingAddressBecomesAnEmptyString() {
         assertThat(service.describe(null, "", "", null).ipAddress()).isEmpty();
     }

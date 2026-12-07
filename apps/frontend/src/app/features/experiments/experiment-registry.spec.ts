@@ -23,9 +23,7 @@ describe('experiment registry', () => {
       expect(isTechniqueId(id)).toBe(true);
       expect(findExperiment(entry.definition.id)).toBe(entry);
     }
-    expect(findExperiment('canvas-fingerprint')).toBe(
-      EXPERIMENTS['canvas-fingerprint'],
-    );
+    expect(findExperiment('canvas-fingerprint')).toBeUndefined();
   });
 
   it.each(entries)('%s: the definition id matches its key', (id, entry) => {

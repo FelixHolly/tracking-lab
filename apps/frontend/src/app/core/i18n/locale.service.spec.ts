@@ -83,3 +83,13 @@ describe('interface text', () => {
     expect(keys(UI_TEXT_DE)).toEqual(keys(UI_TEXT_EN));
   });
 });
+
+describe('LocaleService before the first navigation', () => {
+  afterEach(() => history.replaceState(null, '', '/'));
+
+  it('takes the language from the address of the document', () => {
+    history.replaceState(null, '', '/de/lab/etag');
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    expect(TestBed.inject(LocaleService).locale()).toBe('de');
+  });
+});

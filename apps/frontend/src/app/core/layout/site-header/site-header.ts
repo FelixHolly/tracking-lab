@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DossierStore } from '../../dossier/dossier-store';
 import { SITE_NAME } from '../../config/site';
 import { LOCALES } from '../../i18n/locale';
@@ -20,6 +20,7 @@ import { LocaleService } from '../../i18n/locale.service';
 export class SiteHeader {
   private readonly dossier = inject(DossierStore);
   private readonly localeService = inject(LocaleService);
+  private readonly router = inject(Router);
 
   protected readonly siteName = SITE_NAME;
   protected readonly locale = this.localeService.locale;
@@ -31,7 +32,7 @@ export class SiteHeader {
     LOCALES.map((locale) => ({
       locale,
       name: this.text().languageNames[locale],
-      path: this.localeService.pathIn(locale),
+      link: this.router.parseUrl(this.localeService.pathIn(locale)),
       current: locale === this.locale(),
     })),
   );

@@ -25,7 +25,6 @@ export const ETAG_DEFINITION = {
       title: 'Gaining security and privacy by partitioning the cache',
       publisher: 'Chrome for Developers',
       url: 'https://developer.chrome.com/blog/http-cache-partitioning',
-      publishedOn: '2020-10-06',
       accessedOn: '2026-12-07',
     },
   ],

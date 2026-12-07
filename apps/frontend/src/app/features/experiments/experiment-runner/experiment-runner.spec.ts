@@ -279,6 +279,36 @@ describe('ExperimentRunner', () => {
     expect(contexts[0].signal.aborted).toBe(true);
   });
 
+  it('counts a technique that never loads as failed after ten seconds', async () => {
+    const entry = entryWith(async () => EXPOSED);
+    const host = await render({
+      ...entry,
+      load: () => new Promise(() => undefined),
+    });
+    vi.useFakeTimers();
+    button(host).click();
+    await vi.advanceTimersByTimeAsync(10_000);
+    fixture.detectChanges();
+    expect(host.getAttribute('data-outcome')).toBe('failed');
+    expect(button(host).getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('starts fresh when the page shows another technique', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    await press(host);
+    fixture.componentRef.setInput(
+      'entry',
+      entryWith(async () => EXPOSED, {
+        ...ETAG_DEFINITION,
+        id: 'canvas-fingerprint',
+      }),
+    );
+    await fixture.whenStable();
+    expect(host.getAttribute('data-outcome')).toBeNull();
+    expect(host.querySelector('.stub-readout')).toBeNull();
+    expect(button(host).textContent?.trim()).toBe('Run this on my browser');
+  });
+
   it('shows the earlier outcome from the dossier', async () => {
     sessionStorage.setItem(
       'dossier',

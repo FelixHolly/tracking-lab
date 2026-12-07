@@ -93,7 +93,7 @@ function languageTags(acceptLanguage: string): string[] {
     .filter((tag) => tag !== '');
 }
 
-// The browser tells every page which page linked to it. Links within this site are left out.
+// The referrer names the page that linked here, as far as that page's policy allows.
 function previousSite(): string | undefined {
   try {
     const { hostname } = new URL(document.referrer);

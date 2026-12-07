@@ -7,11 +7,13 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { DossierStore } from '../../../core/dossier/dossier-store';
 import { FORMAT_LOCALE } from '../../../core/i18n/locale';
 import { LocaleService } from '../../../core/i18n/locale.service';
+import { TechniqueId } from '../../../core/techniques/technique-id';
 import {
   ExperimentContent,
   ExperimentResult,
@@ -27,6 +29,11 @@ const FAILED: ExperimentResult<unknown> = {
   facts: [],
   state: {},
 };
+
+interface ShownRun {
+  result: ExperimentResult<unknown>;
+  readout: Type<unknown> | null;
+}
 
 @Component({
   selector: 'app-experiment-runner',
@@ -48,8 +55,12 @@ export class ExperimentRunner {
   protected readonly interactive = signal(false);
   protected readonly running = signal(false);
 
-  private readonly result = signal<ExperimentResult<unknown> | null>(null);
-  private readonly readout = signal<Type<unknown> | null>(null);
+  // The router reuses this component from one technique to the next; a result belongs to one of them.
+  private readonly shownRun = linkedSignal<TechniqueId, ShownRun | null>({
+    source: () => this.entry().definition.id,
+    computation: () => null,
+  });
+  private readonly result = computed(() => this.shownRun()?.result ?? null);
 
   protected readonly outcomeKind = computed(
     () => this.result()?.outcome.kind ?? null,
@@ -73,10 +84,12 @@ export class ExperimentRunner {
   });
 
   protected readonly shown = computed(() => {
-    const result = this.result();
-    const component = this.readout();
-    return result && component && result.outcome.kind !== 'failed'
-      ? { component, inputs: { result, content: this.content() } }
+    const run = this.shownRun();
+    return run?.readout && run.result.outcome.kind !== 'failed'
+      ? {
+          component: run.readout,
+          inputs: { result: run.result, content: this.content() },
+        }
       : null;
   });
 
@@ -111,17 +124,20 @@ export class ExperimentRunner {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
-      const technique = await this.entry().load();
+      const timedOut = aborted(abort.signal);
+      const technique = await Promise.race([this.entry().load(), timedOut]);
       const result = await Promise.race([
         technique.collect({
           fetch: globalThis.fetch.bind(globalThis),
           state: this.dossier.entryFor(id)?.state ?? {},
           signal: abort.signal,
         }),
-        aborted(abort.signal),
+        timedOut,
       ]);
-      this.readout.set(technique.readout);
-      this.result.set(result);
+      if (this.entry().definition.id !== id) {
+        return;
+      }
+      this.shownRun.set({ result, readout: technique.readout });
       this.dossier.record({
         techniqueId: id,
         step: stepOf(id),
@@ -131,7 +147,9 @@ export class ExperimentRunner {
         state: result.state,
       });
     } catch {
-      this.result.set(FAILED);
+      if (this.entry().definition.id === id) {
+        this.shownRun.set({ result: FAILED, readout: null });
+      }
     } finally {
       clearTimeout(timer);
       this.running.set(false);

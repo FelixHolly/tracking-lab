@@ -66,6 +66,23 @@ describe('ForgetService', () => {
     expect(dossier.entries()).toEqual([]);
   });
 
+  it('clears the browser at once and gives up on a server that never answers', async () => {
+    seedDossier(ETAG_ENTRY);
+    const { service, dossier } = setUp({
+      etag: async () => () => new Promise(() => undefined),
+    });
+    vi.useFakeTimers();
+    try {
+      const forgetting = service.forgetEverything();
+      expect(dossier.entries()).toEqual([]);
+      expect(sessionStorage.getItem('dossier')).toBeNull();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await forgetting).toEqual(['etag']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('skips techniques without a cleanup', async () => {
     seedDossier(REQUEST_ENTRY);
     const { service, dossier } = setUp({});

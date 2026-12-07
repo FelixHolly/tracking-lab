@@ -29,8 +29,8 @@ The site is available in English and German.
 
 ## A tracking demo must not track
 
-The site holds itself to nine rules. Each one is enforced by a test, so breaking a rule breaks
-the build.
+The site holds itself to nine rules. Each one is enforced by a test, so breaking a rule fails
+the pipeline.
 
 | #   | Rule                                                                                                           | Proven by                                                                                              |
 | --- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -66,7 +66,7 @@ Every technique has one id, for example `etag`, and lives in two places:
   the work in the browser, a component that shows the result, and a cleanup for "forget
   everything".
 - `apps/backend/src/main/java/com/trackinglab/<id>/`: the server side, if the technique has
-  one.
+  one. The package name is the id without hyphens.
 
 A technique never imports from another technique. Lint rules enforce this.
 
@@ -98,6 +98,8 @@ it once:
 ```sh
 tools/local/trust-local-ca.sh
 ```
+
+On Linux the script needs `certutil` from the package `libnss3-tools`.
 
 This step matters for more than the warning page. Chromium and WebKit do not use their HTTP
 cache on a connection with an untrusted certificate, so the ETag experiment would report
