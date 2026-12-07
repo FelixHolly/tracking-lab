@@ -1,3 +1,4 @@
+import { FactKey } from '../dossier/dossier.model';
 import { ActId, OutcomeKind, TechniqueId } from '../techniques/technique-id';
 import { Locale } from './locale';
 
@@ -38,6 +39,7 @@ export interface UiText {
     defence: string;
     note: string;
   };
+  facts: Record<FactKey, string>;
   forget: { button: string; done: string; partial: string };
 }
 

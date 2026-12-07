@@ -69,6 +69,17 @@ export const UI_TEXT_EN = {
     defence: 'What your browser stopped',
     note: 'Kept in this tab only. Our server holds hashes for up to 60 minutes.',
   },
+  facts: {
+    'ip-address': 'IP address',
+    'ip-location': 'Approximate location',
+    network: 'Network operator',
+    browser: 'Browser',
+    system: 'System',
+    languages: 'Languages',
+    'came-from': 'Came from',
+    'cache-identifier': 'Cache number',
+    'cache-not-reused': 'Cache copy not reused',
+  },
   forget: {
     button: 'Forget everything now',
     done: 'Everything is forgotten.',
