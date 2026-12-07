@@ -1,0 +1,71 @@
+# Compiled output
+dist
+tmp
+out-tsc
+build
+*.js.map
+
+# Dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Testing
+/coverage
+*.lcov
+test-results/
+playwright-report/
+
+# Caches
+.cache
+.eslintcache
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+*.log
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# System files
+.DS_Store
+Thumbs.db
+
+# NX
+.nx/cache
+.nx/workspace-data
+
+# Angular
+.angular
+
+# Java/Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+
+# Sass
+/.sass-cache
+
+# Vite/Vitest
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+
+# Generated at build time
+apps/frontend/src/generated/
+apps/backend/data/
