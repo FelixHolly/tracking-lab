@@ -64,6 +64,20 @@ describe('ExperimentPage', () => {
     expect(source?.textContent).toContain('read 7 December 2026');
   });
 
+  it('shows the source files after the explanation', async () => {
+    const page = await open('/en/lab/etag');
+    const captions = [
+      ...page.querySelectorAll('details:first-of-type figcaption'),
+    ].map((caption) => caption.textContent?.trim());
+    expect(captions).toEqual([
+      'Runs in your browser: etag.collector.ts',
+      'Runs on our server: EtagService.java',
+    ]);
+    expect(page.querySelector('details pre code')?.textContent).toContain(
+      'export const collectEtag',
+    );
+  });
+
   it('omits the link after the last available step', async () => {
     const page = await open('/en/lab/etag');
     expect(page.querySelector('a.onward')).toBeNull();

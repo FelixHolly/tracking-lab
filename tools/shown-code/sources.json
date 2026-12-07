@@ -1,0 +1,14 @@
+{
+  "etag": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/etag/etag.collector.ts"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/etag/EtagService.java"
+    }
+  ]
+}

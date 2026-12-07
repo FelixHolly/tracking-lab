@@ -1,6 +1,6 @@
 import { TechniqueId } from '../../core/techniques/technique-id';
 import { ETAG_DEFINITION } from './etag/etag.definition';
-import { RegistryEntry } from './experiment.model';
+import { RegistryEntry, ShownCode } from './experiment.model';
 
 export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
   etag: {
@@ -10,7 +10,10 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
       de: () => import('./etag/etag.content.de').then((m) => m.ETAG_CONTENT_DE),
     },
     load: () => import('./etag/etag.module').then((m) => m.ETAG_MODULE),
-    shownCode: async () => [],
+    shownCode: () =>
+      import('../../../generated/shown-code/etag.json').then(
+        (m) => m.default as ShownCode[],
+      ),
   },
 };
 

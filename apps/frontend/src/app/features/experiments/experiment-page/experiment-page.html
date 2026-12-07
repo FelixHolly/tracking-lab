@@ -25,6 +25,12 @@
     <summary>{{ text().howItWorks }}</summary>
     @for (paragraph of content().howItWorks; track paragraph) {
     <p>{{ paragraph }}</p>
+    } @for (file of code(); track file.path) {
+    <app-code-block
+      [code]="file.code"
+      [language]="file.language"
+      [caption]="file.caption"
+    />
     }
   </details>
 

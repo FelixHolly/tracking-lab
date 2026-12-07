@@ -10,6 +10,7 @@ import { DossierStore } from '../../../core/dossier/dossier-store';
 import { FORMAT_LOCALE } from '../../../core/i18n/locale';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { fill } from '../../../core/i18n/ui-text.model';
+import { CodeBlock } from '../../../shared/code-block/code-block';
 import { findExperiment } from '../experiment-registry';
 import { IsoDate } from '../experiment.model';
 import { ResolvedExperiment } from '../experiment.resolver';
@@ -18,7 +19,7 @@ import { LAB_PATH, actOf, nextAvailable, stepOf } from '../lab-path';
 
 @Component({
   selector: 'app-experiment-page',
-  imports: [ExperimentRunner, RouterLink],
+  imports: [CodeBlock, ExperimentRunner, RouterLink],
   templateUrl: './experiment-page.html',
   styleUrl: './experiment-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +72,17 @@ export class ExperimentPage {
         })),
     }));
   });
+
+  protected readonly code = computed(() =>
+    this.experiment().code.map((file) => ({
+      ...file,
+      caption: `${
+        file.label === 'browser'
+          ? this.text().codeBrowser
+          : this.text().codeServer
+      }: ${file.path.slice(file.path.lastIndexOf('/') + 1)}`,
+    })),
+  );
 
   protected readonly verified = computed(() =>
     this.entry().definition.verifiedBrowsers.map((row) => ({

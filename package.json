@@ -9,6 +9,7 @@
     "lint": "nx run-many -t lint",
     "build": "nx run-many -t build",
     "e2e": "nx e2e frontend-e2e",
+    "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "stack:up": "nx build frontend && RATE_LIMIT_PER_MINUTE=6000 docker compose up --build --wait",
     "stack:down": "docker compose down",
     "format": "nx format:write"

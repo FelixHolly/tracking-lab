@@ -27,11 +27,23 @@ const restrict = (files, group, message) => ({
 });
 
 const boundaries = [
-  restrict(
-    ['src/app/shared/**/*.ts'],
-    ['**/features/**', '**/core/**'],
-    'shared/ must not import from features/ or core/.',
-  ),
+  {
+    files: ['src/app/shared/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              // Relative paths only, so that @angular/core stays allowed.
+              regex: '^\\.{1,2}/(.*/)?(core|features)/',
+              message: 'shared/ must not import from features/ or core/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   restrict(
     ['src/app/core/**/*.ts'],
     ['**/features/**'],
@@ -57,7 +69,7 @@ const boundaries = [
   ),
 ].filter(
   (config) =>
-    config.rules['no-restricted-imports'][1].patterns[0].group.length > 0,
+    config.rules['no-restricted-imports'][1].patterns[0].group?.length !== 0,
 );
 
 const eslintConfig = [

@@ -60,7 +60,8 @@
           "extractLicenses": false,
           "sourceMap": true
         }
-      }
+      },
+      "dependsOn": ["shown-code"]
     },
     "serve": {
       "continuous": true,
@@ -79,13 +80,15 @@
       },
       "options": {
         "proxyConfig": "apps/frontend/proxy.conf.json"
-      }
+      },
+      "dependsOn": ["shown-code"]
     },
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false
-      }
+      },
+      "dependsOn": ["shown-code"]
     },
     "serve-static": {
       "continuous": true,
@@ -100,6 +103,21 @@
         "staticFilePath": "dist/apps/frontend/browser",
         "spa": true
       }
+    },
+    "shown-code": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{workspaceRoot}/tools/shown-code/**",
+        "{workspaceRoot}/apps/backend/src/main/java/**",
+        "{projectRoot}/src/app/features/experiments/**"
+      ],
+      "outputs": ["{projectRoot}/src/generated/shown-code"],
+      "options": {
+        "command": "node tools/shown-code/shown-code.mjs"
+      }
+    },
+    "lint": {
+      "dependsOn": ["shown-code"]
     }
   }
 }
