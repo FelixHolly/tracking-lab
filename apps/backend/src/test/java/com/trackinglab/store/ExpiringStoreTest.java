@@ -1,0 +1,79 @@
+package com.trackinglab.store;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
+
+class ExpiringStoreTest {
+
+    record Visit(int count) {}
+
+    private final FakeTicker ticker = new FakeTicker();
+    private final KeyedHasher hasher = new KeyedHasher();
+    private final KeyedHash key = hasher.hash("a");
+
+    private ExpiringStore<Visit> store(long maxEntries) {
+        return new ExpiringStoreFactory(new StoreProperties(Duration.ofMinutes(60), maxEntries), ticker)
+                .create(Visit.class);
+    }
+
+    private static Visit create(ExpiringStore<Visit> store, KeyedHash key) {
+        return store.upsert(key, () -> new Visit(1), visit -> new Visit(visit.count() + 1));
+    }
+
+    @Test
+    void entryIsGoneAfterSixtyMinutes() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        ticker.advance(Duration.ofMinutes(59).plusSeconds(59));
+        assertThat(store.find(key)).contains(new Visit(1));
+        ticker.advance(Duration.ofSeconds(1));
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void updateDoesNotExtendTheLifetime() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        ticker.advance(Duration.ofMinutes(50));
+        create(store, key);
+        ticker.advance(Duration.ofMinutes(10));
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void readDoesNotExtendTheLifetime() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        ticker.advance(Duration.ofMinutes(59));
+        assertThat(store.find(key)).isPresent();
+        ticker.advance(Duration.ofMinutes(1));
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void upsertCreatesThenUpdates() {
+        ExpiringStore<Visit> store = store(10);
+        assertThat(create(store, key)).isEqualTo(new Visit(1));
+        assertThat(create(store, key)).isEqualTo(new Visit(2));
+        assertThat(store.find(key)).contains(new Visit(2));
+    }
+
+    @Test
+    void removeDeletesAtOnce() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        store.remove(key);
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void sizeIsBounded() {
+        ExpiringStore<Visit> store = store(3);
+        for (int i = 0; i < 5; i++) {
+            create(store, hasher.hash("key-" + i));
+        }
+        assertThat(store.size()).isLessThanOrEqualTo(3);
+    }
+}

@@ -1,0 +1,32 @@
+package com.trackinglab.store;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+
+public final class ExpiringStore<V extends Record> {
+
+    private final Cache<KeyedHash, V> cache;
+
+    ExpiringStore(Cache<KeyedHash, V> cache) {
+        this.cache = cache;
+    }
+
+    public Optional<V> find(KeyedHash key) {
+        return Optional.ofNullable(cache.getIfPresent(key));
+    }
+
+    public V upsert(KeyedHash key, Supplier<V> initial, UnaryOperator<V> update) {
+        return cache.asMap().compute(key, (ignored, current) -> current == null ? initial.get() : update.apply(current));
+    }
+
+    public void remove(KeyedHash key) {
+        cache.invalidate(key);
+    }
+
+    public long size() {
+        cache.cleanUp();
+        return cache.estimatedSize();
+    }
+}
