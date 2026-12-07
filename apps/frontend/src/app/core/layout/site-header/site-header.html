@@ -1,0 +1,17 @@
+<header class="site-header">
+  <a class="site-name" [routerLink]="['/', locale()]">{{ siteName }}</a>
+  <nav class="languages" [attr.aria-label]="text().languageSwitch">
+    @for (language of languages(); track language.locale) {
+    <a
+      [href]="language.path"
+      [attr.hreflang]="language.locale"
+      [attr.lang]="language.locale"
+      [attr.aria-current]="language.current ? 'true' : null"
+      >{{ language.name }}</a
+    >
+    }
+  </nav>
+  <a class="dossier-link" [routerLink]="['/', locale(), 'dossier']"
+    >{{ text().dossierLink }}</a
+  >
+</header>

@@ -1,0 +1,34 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SITE_NAME } from '../../config/site';
+import { LOCALES } from '../../i18n/locale';
+import { LocaleService } from '../../i18n/locale.service';
+
+@Component({
+  selector: 'app-site-header',
+  imports: [RouterLink],
+  templateUrl: './site-header.html',
+  styleUrl: './site-header.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SiteHeader {
+  private readonly localeService = inject(LocaleService);
+
+  protected readonly siteName = SITE_NAME;
+  protected readonly locale = this.localeService.locale;
+  protected readonly text = this.localeService.text;
+
+  protected readonly languages = computed(() =>
+    LOCALES.map((locale) => ({
+      locale,
+      name: this.text().languageNames[locale],
+      path: this.localeService.pathIn(locale),
+      current: locale === this.locale(),
+    })),
+  );
+}

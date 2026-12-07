@@ -11,6 +11,9 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('router-outlet')).not.toBeNull();
+    expect(host.querySelector('main#content router-outlet')).not.toBeNull();
+    expect(host.querySelector('a.skip-link')?.getAttribute('href')).toBe(
+      '#content',
+    );
   });
 });
