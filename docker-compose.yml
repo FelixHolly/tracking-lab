@@ -35,6 +35,10 @@ services:
       TRACKINGLAB_SITES_SHOP: ${SHOP_HOST:-shop.test}
       TRACKINGLAB_SITES_TRACKER: ${TRACKER_HOST:-tracker.test}
       TRACKINGLAB_RATE_LIMIT_REQUESTS_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      TRACKINGLAB_GEO_CITY_DATABASE: /data/dbip-city-lite.mmdb
+      TRACKINGLAB_GEO_ASN_DATABASE: /data/dbip-asn-lite.mmdb
+    volumes:
+      - ./apps/backend/data:/data:ro
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://localhost:8081/actuator/health']
       interval: 5s
