@@ -69,3 +69,5 @@ vitest.config.*.timestamp*
 # Generated at build time
 apps/frontend/src/generated/
 apps/backend/data/
+
+__screenshots__/
