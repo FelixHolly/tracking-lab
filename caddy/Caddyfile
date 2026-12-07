@@ -1,7 +1,7 @@
 {
-	# Caddy's request loggers print the client address, headers and full URI, also for errors
+	# Caddy's request loggers and its proxy handler print the client address, headers and full URI
 	log default {
-		exclude http.log
+		exclude http.log http.handlers
 	}
 }
 

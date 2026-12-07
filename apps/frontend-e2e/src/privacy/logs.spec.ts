@@ -45,6 +45,28 @@ test('no log line holds request data', async ({ page, request }) => {
   });
   expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
 
+  // Requests that servers like to quote in their error logs.
+  const marker = randomBytes(9).toString('hex');
+  const api = `${HOSTS.lab}/api/experiments`;
+  await request.get(`${api}/request-data?x=[${marker}]|{a}`);
+  await request.get(`${api}/request-data`, {
+    headers: { Accept: `${marker};;=/ not a media type` },
+  });
+  await request.get(`${api}/etag/sightings?token=${marker}%zz`);
+  await request.post(`${api}/request-data`, { data: marker });
+  await request.get(`${HOSTS.tracker}/?ref={${marker}}`);
+
+  // Requests the visitor gives up on while the answer is still on its way.
+  await page.evaluate(async (path) => {
+    for (let round = 0; round < 150; round++) {
+      const abort = new AbortController();
+      const pending = fetch(path, { signal: abort.signal }).catch(() => null);
+      await new Promise((done) => setTimeout(done, round % 6));
+      abort.abort();
+      await pending;
+    }
+  }, '/api/experiments/request-data');
+
   compose('stop', 'backend');
   try {
     const down = await request.get(`${HOSTS.lab}/api/experiments/request-data`);
@@ -61,5 +83,6 @@ test('no log line holds request data', async ({ page, request }) => {
   const logs = compose('logs', '--no-color');
   expect(logs).not.toContain(PROBE);
   expect(logs).not.toContain(token);
+  expect(logs).not.toContain(marker);
   expect(logs).not.toContain('/api/experiments/');
 });

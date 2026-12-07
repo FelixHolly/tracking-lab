@@ -21,3 +21,9 @@ trackinglab:
     max-entries: 100000
   rate-limit:
     requests-per-minute: 120
+
+# Tomcat and Spring MVC quote the request in their error messages: target, header and parameter values.
+logging:
+  level:
+    org.apache: 'OFF'
+    org.springframework.web: 'OFF'
