@@ -21,7 +21,7 @@ export interface Source {
   title: string;
   publisher: string;
   url: string;
-  publishedOn: IsoDate;
+  publishedOn?: IsoDate;
   accessedOn: IsoDate;
 }
 
@@ -97,6 +97,7 @@ export interface ExperimentContent {
   howItWorks: readonly [string, ...string[]];
   whoUsesIt: readonly PrevalenceClaim[];
   protection: readonly [string, ...string[]];
+  labels?: Readonly<Record<string, string>>;
 }
 
 export interface ShownCode {

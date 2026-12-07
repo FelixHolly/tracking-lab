@@ -63,12 +63,19 @@ export class ExperimentPage {
         .filter((source) => claim.sourceIds.includes(source.id))
         .map((source) => ({
           ...source,
-          published: fill(this.text().sourcePublished, {
-            date: this.date(source.publishedOn),
-          }),
-          read: fill(this.text().sourceRead, {
-            date: this.date(source.accessedOn),
-          }),
+          details: [
+            source.publisher,
+            source.publishedOn
+              ? fill(this.text().sourcePublished, {
+                  date: this.date(source.publishedOn),
+                })
+              : null,
+            fill(this.text().sourceRead, {
+              date: this.date(source.accessedOn),
+            }),
+          ]
+            .filter((part) => part !== null)
+            .join(', '),
         })),
     }));
   });

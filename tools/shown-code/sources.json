@@ -1,4 +1,16 @@
 {
+  "request-data": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/request-data/request-data.collector.ts"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/requestdata/RequestDataService.java"
+    }
+  ],
   "etag": [
     {
       "label": "browser",

@@ -11,6 +11,11 @@ const everyExperiment = async () =>
 
 export const serverRoutes: ServerRoute[] = [
   {
+    path: ':lang',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: everyLocale,
+  },
+  {
     path: ':lang/lab',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: everyLocale,

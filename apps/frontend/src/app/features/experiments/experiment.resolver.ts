@@ -1,7 +1,12 @@
 import { inject } from '@angular/core';
-import { RedirectCommand, ResolveFn, Router } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  RedirectCommand,
+  ResolveFn,
+  Router,
+} from '@angular/router';
 import { routeLocale } from '../../core/i18n/route-locale';
-import { isTechniqueId } from '../../core/techniques/technique-id';
+import { TechniqueId, isTechniqueId } from '../../core/techniques/technique-id';
 import { findExperiment } from './experiment-registry';
 import {
   ExperimentContent,
@@ -15,21 +20,31 @@ export interface ResolvedExperiment {
   code: readonly ShownCode[];
 }
 
-export const experimentResolver: ResolveFn<ResolvedExperiment> = async (
-  route,
-) => {
-  const router = inject(Router);
-  const locale = routeLocale(route);
-  const id = route.paramMap.get('technique') ?? '';
-  const entry = isTechniqueId(id) ? findExperiment(id) : undefined;
-  if (!entry) {
-    return new RedirectCommand(router.parseUrl(`/${locale}/not-found`), {
-      skipLocationChange: true,
-    });
-  }
-  const [content, code] = await Promise.all([
-    entry.content[locale](),
-    entry.shownCode(),
-  ]);
-  return { entry, content, code };
-};
+function resolverFor(
+  techniqueOf: (route: ActivatedRouteSnapshot) => string,
+): ResolveFn<ResolvedExperiment> {
+  return async (route) => {
+    const router = inject(Router);
+    const locale = routeLocale(route);
+    const id = techniqueOf(route);
+    const entry = isTechniqueId(id) ? findExperiment(id) : undefined;
+    if (!entry) {
+      return new RedirectCommand(router.parseUrl(`/${locale}/not-found`), {
+        skipLocationChange: true,
+      });
+    }
+    const [content, code] = await Promise.all([
+      entry.content[locale](),
+      entry.shownCode(),
+    ]);
+    return { entry, content, code };
+  };
+}
+
+export const experimentResolver = resolverFor(
+  (route) => route.paramMap.get('technique') ?? '',
+);
+
+const FIRST_EXPERIMENT: TechniqueId = 'request-data';
+
+export const firstExperimentResolver = resolverFor(() => FIRST_EXPERIMENT);

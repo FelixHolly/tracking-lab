@@ -1,0 +1,10 @@
+<h1>{{ text().home.headline }}</h1>
+<p class="lead">{{ text().home.lead }}</p>
+
+<app-experiment-runner
+  [entry]="experiment().entry"
+  [content]="experiment().content"
+  [runLabel]="text().home.run"
+/>
+
+<a class="onward" [routerLink]="labLink()">{{ text().home.toLab }}</a>

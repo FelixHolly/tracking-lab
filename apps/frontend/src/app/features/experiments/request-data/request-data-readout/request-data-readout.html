@@ -1,0 +1,27 @@
+<p class="headline">{{ text()?.headline }}</p>
+<p>{{ text()?.explanation }}</p>
+
+<div class="folder" [attr.data-tab]="labels()['tab']">
+  <dl>
+    @for (row of rows(); track row.key) {
+    <div class="fact">
+      <dt>{{ row.label }}</dt>
+      <dd>{{ row.value }}</dd>
+    </div>
+    }
+  </dl>
+</div>
+
+@if (readout(); as readout) {
+<figure>
+  <figcaption>{{ labels()['userAgent'] }}</figcaption>
+  <pre tabindex="0"><code>{{ readout.userAgent }}</code></pre>
+</figure>
+@if (readout.globalPrivacyControl) {
+<p>{{ labels()['privacySignal'] }}</p>
+} } @if (usesLocationData()) {
+<p class="note credit">
+  {{ labels()['credit'] }}
+  <a href="https://db-ip.com" rel="noreferrer">DB-IP</a>
+</p>
+}

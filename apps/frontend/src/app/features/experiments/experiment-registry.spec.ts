@@ -42,7 +42,7 @@ describe('experiment registry', () => {
   it.each(entries)('%s: dates are ISO dates', (_id, entry) => {
     expect(entry.definition.lastVerified).toMatch(ISO_DATE);
     for (const source of entry.definition.sources) {
-      expect(source.publishedOn).toMatch(ISO_DATE);
+      expect(source.publishedOn ?? source.accessedOn).toMatch(ISO_DATE);
       expect(source.accessedOn).toMatch(ISO_DATE);
       expect(source.url).toMatch(/^https:\/\//);
     }

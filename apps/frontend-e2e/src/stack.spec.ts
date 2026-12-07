@@ -78,6 +78,25 @@ test('a client cannot enlarge the request body past the limit', async ({
   expect(response.status()).toBe(413);
 });
 
+test('language pages are prerendered', async ({ request }) => {
+  for (const lang of ['en', 'de']) {
+    const response = await request.get(`${HOSTS.lab}/${lang}/`);
+    expect(response.status(), lang).toBe(200);
+    expect(await response.text(), lang).toContain(`lang="${lang}"`);
+  }
+});
+
+test('unknown path shows the not-found page in its language', async ({
+  request,
+}) => {
+  const german = await request.get(`${HOSTS.lab}/de/nope`);
+  expect(german.status()).toBe(404);
+  expect(await german.text()).toContain('Diese Seite gibt es nicht');
+  const other = await request.get(`${HOSTS.lab}/zz/nope`);
+  expect(other.status()).toBe(404);
+  expect(await other.text()).toContain('This page does not exist');
+});
+
 test('the browser trusts the local certificate', async ({
   browser,
   browserName,

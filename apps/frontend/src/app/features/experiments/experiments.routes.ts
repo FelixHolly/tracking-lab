@@ -1,9 +1,20 @@
 import { Route } from '@angular/router';
 import { pageTitle } from '../../core/i18n/route-locale';
 import { isTechniqueId } from '../../core/techniques/technique-id';
-import { experimentResolver } from './experiment.resolver';
+import {
+  experimentResolver,
+  firstExperimentResolver,
+} from './experiment.resolver';
 
 export const experimentsRoutes: Route[] = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./home-page/home-page').then((m) => m.HomePage),
+    resolve: { experiment: firstExperimentResolver },
+    title: pageTitle(() => undefined),
+  },
   {
     path: 'lab',
     loadComponent: () => import('./lab-page/lab-page').then((m) => m.LabPage),

@@ -42,7 +42,7 @@
       @for (source of claim.sources; track source.id) {
       <p class="source">
         <a [href]="source.url" rel="noreferrer">{{ source.title }}</a>, {{
-        source.publisher }}, {{ source.published }}, {{ source.read }}
+        source.details }}
       </p>
       }
     </div>
