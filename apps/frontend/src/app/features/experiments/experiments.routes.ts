@@ -5,6 +5,11 @@ import { experimentResolver } from './experiment.resolver';
 
 export const experimentsRoutes: Route[] = [
   {
+    path: 'lab',
+    loadComponent: () => import('./lab-page/lab-page').then((m) => m.LabPage),
+    title: pageTitle((text) => text.lab.title),
+  },
+  {
     path: 'lab/:technique',
     loadComponent: () =>
       import('./experiment-page/experiment-page').then((m) => m.ExperimentPage),

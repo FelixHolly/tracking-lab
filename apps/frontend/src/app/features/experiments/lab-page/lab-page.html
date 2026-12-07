@@ -1,0 +1,22 @@
+<h1>{{ text().lab.title }}</h1>
+<p class="lead">{{ text().lab.lead }}</p>
+
+@for (act of acts(); track act.id) {
+<section>
+  <h2>{{ act.title }}</h2>
+  <ol [attr.start]="act.start">
+    @for (step of act.steps; track step.id) {
+    <li>
+      @if (step.link) {
+      <a [routerLink]="step.link">{{ step.title }}</a>
+      @if (step.outcome) {
+      <span class="status">{{ step.outcome }}</span>
+      } } @else {
+      <span>{{ step.title }}</span>
+      <span class="status">{{ text().inPreparation }}</span>
+      }
+    </li>
+    }
+  </ol>
+</section>
+}

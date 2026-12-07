@@ -1,0 +1,24 @@
+ol {
+  margin: 0;
+  padding-inline-start: 1.6em;
+}
+
+li {
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+
+  &::marker {
+    color: var(--muted);
+  }
+}
+
+a {
+  display: inline-block;
+  font-weight: 600;
+}
+
+.status {
+  display: block;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
