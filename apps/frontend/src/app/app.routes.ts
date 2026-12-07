@@ -13,6 +13,13 @@ export const appRoutes: Route[] = [
     path: ':lang',
     canMatch: [isLocaleSegment],
     children: [
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/experiments/experiments.routes').then(
+            (m) => m.experimentsRoutes,
+          ),
+      },
       { path: 'not-found', loadComponent: notFound },
       { path: '**', loadComponent: notFound },
     ],

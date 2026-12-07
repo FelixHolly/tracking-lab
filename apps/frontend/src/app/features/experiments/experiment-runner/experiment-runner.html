@@ -1,0 +1,52 @@
+<section class="disclosure">
+  <h2>{{ text().disclosureHeading }}</h2>
+  <ul>
+    @for (line of disclosureLines(); track line) {
+    <li>{{ line }}</li>
+    }
+  </ul>
+</section>
+
+<button
+  class="button"
+  type="button"
+  [disabled]="!interactive()"
+  [attr.aria-busy]="running() ? 'true' : null"
+  (click)="run()"
+>
+  {{ label() }}
+</button>
+
+@if (!interactive()) {
+<p class="note needs-javascript">{{ text().needsJavaScript }}</p>
+} @if (earlier(); as earlier) {
+<p class="note earlier">
+  {{ earlier.outcome }},
+  <time [attr.datetime]="earlier.ranAt">{{ earlier.time }}</time>
+</p>
+}
+
+<section class="result" aria-live="polite" [class.filled]="outcomeKind()">
+  @if (outcomeKind(); as kind) {
+  <p class="outcome">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="9" />
+      @switch (kind) { @case ('exposed') {
+      <path d="M5.5 10.5l3 3 6-7" />
+      } @case ('protected') {
+      <path d="M3.7 16.3L16.3 3.7" />
+      } @case ('inconclusive') {
+      <path d="M6 10h8" />
+      } @case ('failed') {
+      <path d="M10 5.5v5.5M10 14v.5" />
+      } }
+    </svg>
+    {{ text().outcome[kind] }}
+  </p>
+  @if (shown(); as shown) {
+  <ng-container *ngComponentOutlet="shown.component; inputs: shown.inputs" />
+  <p class="follow-up">{{ content().followUp }}</p>
+  } @else {
+  <p class="failed">{{ text().failed }}</p>
+  } }
+</section>

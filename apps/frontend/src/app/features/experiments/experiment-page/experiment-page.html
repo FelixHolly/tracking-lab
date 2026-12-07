@@ -1,0 +1,80 @@
+<div class="path">
+  <ol aria-hidden="true">
+    @for (step of path(); track $index) {
+    <li
+      [class.gap]="step.gap"
+      [class.here]="step.here"
+      [class.done]="step.done"
+    ></li>
+    }
+  </ol>
+  <span>{{ position() }}</span>
+</div>
+
+<h1>{{ title() }}</h1>
+<p class="technical-name">{{ content().technicalName }}</p>
+
+@for (paragraph of content().intro; track paragraph) {
+<p>{{ paragraph }}</p>
+}
+
+<app-experiment-runner [entry]="entry()" [content]="content()" />
+
+<div class="sections">
+  <details>
+    <summary>{{ text().howItWorks }}</summary>
+    @for (paragraph of content().howItWorks; track paragraph) {
+    <p>{{ paragraph }}</p>
+    }
+  </details>
+
+  <details>
+    <summary>{{ text().whoUsesIt }}</summary>
+    @for (claim of claims(); track claim.statement) {
+    <div class="claim">
+      <p>{{ claim.statement }}</p>
+      @for (source of claim.sources; track source.id) {
+      <p class="source">
+        <a [href]="source.url" rel="noreferrer">{{ source.title }}</a>, {{
+        source.publisher }}, {{ source.published }}, {{ source.read }}
+      </p>
+      }
+    </div>
+    }
+  </details>
+
+  <details>
+    <summary>{{ text().protection }}</summary>
+    @for (paragraph of content().protection; track paragraph) {
+    <p>{{ paragraph }}</p>
+    } @if (verified().length > 0) {
+    <table>
+      <caption>
+        {{ text().verified.caption }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ text().verified.browser }}</th>
+          <th scope="col">{{ text().verified.version }}</th>
+          <th scope="col">{{ text().verified.result }}</th>
+          <th scope="col">{{ text().verified.checkedOn }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of verified(); track row.browser) {
+        <tr>
+          <th scope="row">{{ row.browser }}</th>
+          <td>{{ row.version }}</td>
+          <td>{{ row.result }}</td>
+          <td>{{ row.checkedOn }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </details>
+</div>
+
+@if (next(); as next) {
+<a class="onward" [routerLink]="next.link">{{ next.label }}</a>
+}

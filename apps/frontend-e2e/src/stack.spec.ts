@@ -77,3 +77,22 @@ test('a client cannot enlarge the request body past the limit', async ({
   });
   expect(response.status()).toBe(413);
 });
+
+test('the browser trusts the local certificate', async ({
+  browser,
+  browserName,
+}) => {
+  // Chromium and WebKit skip their HTTP cache on an untrusted certificate, which hides cache tracking.
+  test.skip(browserName === 'firefox', 'Firefox caches either way');
+  const context = await browser.newContext({ ignoreHTTPSErrors: false });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(`${HOSTS.lab}/en/not-found`);
+    expect(
+      response?.ok(),
+      'see "Trust the local certificate" in the README',
+    ).toBe(true);
+  } finally {
+    await context.close();
+  }
+});

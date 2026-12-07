@@ -1,9 +1,20 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { LOCALES } from './core/i18n/locale';
+import { EXPERIMENTS } from './features/experiments/experiment-registry';
 
 const everyLocale = async () => LOCALES.map((lang) => ({ lang }));
 
+const everyExperiment = async () =>
+  LOCALES.flatMap((lang) =>
+    Object.keys(EXPERIMENTS).map((technique) => ({ lang, technique })),
+  );
+
 export const serverRoutes: ServerRoute[] = [
+  {
+    path: ':lang/lab/:technique',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: everyExperiment,
+  },
   {
     path: ':lang/not-found',
     renderMode: RenderMode.Prerender,

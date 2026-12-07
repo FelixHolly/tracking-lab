@@ -4,14 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { DEFAULT_LOCALE, Locale, isLocale } from './locale';
-import { UI_TEXT_DE } from './ui-text.de';
-import { UI_TEXT_EN } from './ui-text.en';
+import { UI_TEXT } from './ui-text';
 import { UiText } from './ui-text.model';
-
-const UI_TEXT = { en: UI_TEXT_EN, de: UI_TEXT_DE } satisfies Record<
-  Locale,
-  UiText
->;
 
 const LEADING_SEGMENT = /^\/([^/?#]*)/;
 

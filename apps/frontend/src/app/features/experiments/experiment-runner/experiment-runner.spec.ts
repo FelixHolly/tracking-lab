@@ -1,0 +1,315 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  provideZonelessChangeDetection,
+} from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { DossierStore } from '../../../core/dossier/dossier-store';
+import { ETAG_CONTENT_DE } from '../etag/etag.content.de';
+import { ETAG_CONTENT_EN } from '../etag/etag.content.en';
+import { ETAG_DEFINITION } from '../etag/etag.definition';
+import {
+  Collector,
+  CollectorContext,
+  ExperimentContent,
+  ExperimentDefinition,
+  ExperimentResult,
+  RegistryEntry,
+} from '../experiment.model';
+import { ExperimentRunner } from './experiment-runner';
+
+@Component({
+  template: '<p class="stub-readout">{{ result().outcome.reason }}</p>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubReadout {
+  readonly result = input.required<ExperimentResult<unknown>>();
+  readonly content = input.required<ExperimentContent>();
+}
+
+@Component({ template: '' })
+class Blank {}
+
+const EXPOSED: ExperimentResult<unknown> = {
+  outcome: { kind: 'exposed', reason: 'recognised' },
+  readout: {},
+  facts: [
+    { category: 'identifier', key: 'cache-identifier', value: 'abcd...' },
+  ],
+  state: { token: 'abcd' },
+};
+
+const FAILED: ExperimentResult<unknown> = {
+  outcome: { kind: 'failed', reason: 'request-failed' },
+  readout: null,
+  facts: [],
+  state: {},
+};
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => (resolve = done));
+  return { promise, resolve };
+}
+
+describe('ExperimentRunner', () => {
+  let contexts: CollectorContext[];
+  let fixture: ComponentFixture<ExperimentRunner>;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    contexts = [];
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  function entryWith(
+    collect: Collector<unknown>,
+    definition: ExperimentDefinition = ETAG_DEFINITION,
+  ): RegistryEntry {
+    return {
+      definition,
+      content: {
+        en: async () => ETAG_CONTENT_EN,
+        de: async () => ETAG_CONTENT_DE,
+      },
+      load: async () => ({
+        collect: (context) => {
+          contexts.push(context);
+          return collect(context);
+        },
+        readout: StubReadout,
+        cleanup: async () => undefined,
+      }),
+      shownCode: async () => [],
+    };
+  }
+
+  async function render(
+    entry: RegistryEntry,
+    inputs: Record<string, unknown> = {},
+  ): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ path: '**', component: Blank }]),
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl('/en/lab/etag');
+    fixture = TestBed.createComponent(ExperimentRunner);
+    fixture.componentRef.setInput('entry', entry);
+    fixture.componentRef.setInput('content', ETAG_CONTENT_EN);
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function button(host: HTMLElement): HTMLButtonElement {
+    const found = host.querySelector('button');
+    if (!found) {
+      throw new Error('the runner has no button');
+    }
+    return found;
+  }
+
+  async function press(host: HTMLElement): Promise<void> {
+    button(host).click();
+    await settle();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((done) => setTimeout(done));
+    await fixture.whenStable();
+  }
+
+  it('shows the disclosure before anything runs', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    const lines = [...host.querySelectorAll('.disclosure li')].map((line) =>
+      line.textContent?.trim(),
+    );
+    expect(host.querySelector('.disclosure h2')?.textContent).toBe(
+      'If you press the button',
+    );
+    expect(lines).toEqual([
+      ...ETAG_CONTENT_EN.disclosure,
+      'Our server keeps it for at most 60 minutes.',
+      'Nothing leaves this site.',
+    ]);
+    expect(contexts).toEqual([]);
+    expect(host.getAttribute('data-outcome')).toBeNull();
+  });
+
+  it('omits the server and site lines when the definition says so', async () => {
+    const host = await render(
+      entryWith(async () => EXPOSED, {
+        ...ETAG_DEFINITION,
+        disclosure: {
+          storesInBrowser: true,
+          storesOnServer: false,
+          leavesLabDomain: true,
+        },
+      }),
+    );
+    expect(host.querySelectorAll('.disclosure li').length).toBe(
+      ETAG_CONTENT_EN.disclosure.length,
+    );
+  });
+
+  it('enables the button once the page is interactive', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    expect(button(host).disabled).toBe(false);
+    expect(button(host).textContent?.trim()).toBe('Run this on my browser');
+    expect(host.textContent).not.toContain('The experiments need JavaScript');
+  });
+
+  it('uses the given label for the first run', async () => {
+    const host = await render(
+      entryWith(async () => EXPOSED),
+      {
+        runLabel: 'Show me what this site can see',
+      },
+    );
+    expect(button(host).textContent?.trim()).toBe(
+      'Show me what this site can see',
+    );
+  });
+
+  it('pressing runs the collector once and shows the readout', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    await press(host);
+    expect(contexts.length).toBe(1);
+    expect(host.getAttribute('data-outcome')).toBe('exposed');
+    expect(host.querySelector('.stub-readout')?.textContent).toBe('recognised');
+    expect(host.querySelector('[aria-live="polite"]')?.textContent).toContain(
+      'Worked on your browser',
+    );
+    expect(host.textContent).toContain(ETAG_CONTENT_EN.followUp);
+    expect(button(host).textContent?.trim()).toBe('Check again');
+  });
+
+  it('records the result in the dossier', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    await press(host);
+    const entry = TestBed.inject(DossierStore).entryFor('etag');
+    expect(entry).toMatchObject({
+      techniqueId: 'etag',
+      step: 6,
+      outcome: 'exposed',
+      facts: EXPOSED.facts,
+      state: { token: 'abcd' },
+    });
+    expect(Number.isNaN(Date.parse(entry?.ranAt ?? ''))).toBe(false);
+  });
+
+  it('passes the stored state to the next run', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    await press(host);
+    await press(host);
+    expect(contexts.map((context) => context.state)).toEqual([
+      {},
+      { token: 'abcd' },
+    ]);
+  });
+
+  it('ignores a second press during a run', async () => {
+    const pending = deferred<ExperimentResult<unknown>>();
+    const host = await render(entryWith(() => pending.promise));
+    await press(host);
+    await press(host);
+    expect(contexts.length).toBe(1);
+    expect(button(host).getAttribute('aria-busy')).toBe('true');
+    pending.resolve(EXPOSED);
+    await settle();
+    expect(host.getAttribute('data-outcome')).toBe('exposed');
+    expect(button(host).getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('shows the failed text and records nothing after a failed run', async () => {
+    const host = await render(entryWith(async () => FAILED));
+    await press(host);
+    expect(host.getAttribute('data-outcome')).toBe('failed');
+    expect(host.textContent).toContain('That did not work.');
+    expect(host.querySelector('.stub-readout')).toBeNull();
+    expect(TestBed.inject(DossierStore).entries()).toEqual([]);
+    expect(button(host).disabled).toBe(false);
+    expect(button(host).textContent?.trim()).toBe('Run this on my browser');
+  });
+
+  it('counts a collector that throws as failed', async () => {
+    const host = await render(
+      entryWith(async () => {
+        throw new Error('broken');
+      }),
+    );
+    await press(host);
+    expect(host.getAttribute('data-outcome')).toBe('failed');
+    expect(TestBed.inject(DossierStore).entries()).toEqual([]);
+  });
+
+  it('counts a technique that cannot be loaded as failed', async () => {
+    const entry = entryWith(async () => EXPOSED);
+    const host = await render({
+      ...entry,
+      load: async () => {
+        throw new Error('offline');
+      },
+    });
+    await press(host);
+    expect(host.getAttribute('data-outcome')).toBe('failed');
+  });
+
+  it('aborts a run after ten seconds', async () => {
+    const host = await render(
+      entryWith(() => new Promise<ExperimentResult<unknown>>(() => undefined)),
+    );
+    vi.useFakeTimers();
+    button(host).click();
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(contexts[0].signal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(contexts[0].signal.aborted).toBe(true);
+  });
+
+  it('shows the earlier outcome from the dossier', async () => {
+    sessionStorage.setItem(
+      'dossier',
+      JSON.stringify([
+        {
+          techniqueId: 'etag',
+          step: 6,
+          ranAt: '2026-12-07T10:15:00.000Z',
+          outcome: 'protected',
+          facts: [],
+          state: {},
+        },
+      ]),
+    );
+    const host = await render(entryWith(async () => EXPOSED));
+    const earlier = host.querySelector('.earlier');
+    expect(earlier?.textContent).toContain('Stopped by your browser');
+    expect(earlier?.querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-12-07T10:15:00.000Z',
+    );
+    expect(host.getAttribute('data-outcome')).toBeNull();
+  });
+
+  it('keeps its result when the locale changes', async () => {
+    const host = await render(entryWith(async () => EXPOSED));
+    await press(host);
+    await TestBed.inject(Router).navigateByUrl('/de/lab/etag');
+    fixture.componentRef.setInput('content', ETAG_CONTENT_DE);
+    await fixture.whenStable();
+    expect(host.getAttribute('data-outcome')).toBe('exposed');
+    expect(host.textContent).toContain('Hat in deinem Browser funktioniert');
+    expect(button(host).textContent?.trim()).toBe('Noch einmal prüfen');
+  });
+});

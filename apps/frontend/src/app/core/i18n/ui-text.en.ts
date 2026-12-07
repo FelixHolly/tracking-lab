@@ -28,6 +28,15 @@ export const UI_TEXT_EN = {
   stepOf: 'Step {n} of 8',
   inPreparation: 'In preparation',
   next: 'Next: {title}',
+  sourcePublished: 'published {date}',
+  sourceRead: 'read {date}',
+  verified: {
+    caption: 'Checked by hand',
+    browser: 'Browser',
+    version: 'Version',
+    result: 'Result',
+    checkedOn: 'Checked on',
+  },
   act: {
     'every-site': 'What every site sees',
     'who-else': 'Who else is watching',

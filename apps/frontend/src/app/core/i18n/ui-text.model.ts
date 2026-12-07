@@ -23,6 +23,15 @@ export interface UiText {
   stepOf: string;
   inPreparation: string;
   next: string;
+  sourcePublished: string;
+  sourceRead: string;
+  verified: {
+    caption: string;
+    browser: string;
+    version: string;
+    result: string;
+    checkedOn: string;
+  };
   act: Record<ActId, string>;
   technique: Record<TechniqueId, string>;
   notFound: { title: string; home: string };
