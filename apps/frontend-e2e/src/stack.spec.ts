@@ -1,0 +1,79 @@
+import { HOSTS, expect, test } from './fixtures';
+
+const ROLE_SENTENCES = {
+  news: 'plays a news site',
+  shop: 'plays a shop',
+  tracker: 'plays the tracker',
+} as const;
+
+test('each hostname answers over HTTPS as its role', async ({ request }) => {
+  for (const [role, sentence] of Object.entries(ROLE_SENTENCES)) {
+    const response = await request.get(
+      `${HOSTS[role as keyof typeof ROLE_SENTENCES]}/`,
+    );
+    expect(response.status(), role).toBe(200);
+    expect(await response.text(), role).toContain(sentence);
+  }
+  const lab = await request.get(`${HOSTS.lab}/`, { maxRedirects: 0 });
+  expect(lab.status()).toBe(302);
+});
+
+test('the lab api is not reachable on other hostnames', async ({ request }) => {
+  const response = await request.get(
+    `${HOSTS.tracker}/api/experiments/etag/resource`,
+  );
+  expect(response.status()).toBe(404);
+});
+
+test('root follows the language header', async ({ request }) => {
+  const location = async (headers: Record<string, string>) => {
+    const response = await request.get(`${HOSTS.lab}/`, {
+      maxRedirects: 0,
+      headers,
+    });
+    return response.headers()['location'];
+  };
+  expect(await location({ 'Accept-Language': 'de-DE,de;q=0.9' })).toBe('/de/');
+  expect(await location({ 'Accept-Language': 'fr-FR' })).toBe('/en/');
+  expect(await location({ 'Accept-Language': '' })).toBe('/en/');
+});
+
+test('unknown lab path is a real 404', async ({ request }) => {
+  const response = await request.get(`${HOSTS.lab}/en/nope`);
+  expect(response.status()).toBe(404);
+});
+
+test('the health endpoint is not public', async ({ request }) => {
+  for (const origin of Object.values(HOSTS)) {
+    const response = await request.get(`${origin}/actuator/health`);
+    expect(response.status(), origin).toBe(404);
+  }
+});
+
+test('security headers are present', async ({ request }) => {
+  const response = await request.get(`${HOSTS.lab}/`, { maxRedirects: 0 });
+  const headers = response.headers();
+  expect(headers['content-security-policy']).toBe(
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  );
+  expect(headers['strict-transport-security']).toBe('max-age=31536000');
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['server']).toBeUndefined();
+});
+
+test('the proxy does not change validators', async ({ request }) => {
+  const response = await request.get(
+    `${HOSTS.lab}/api/experiments/etag/resource`,
+  );
+  expect(response.status()).toBe(200);
+  expect(response.headers()['etag']).toMatch(/^"[A-Za-z0-9_-]{22}"$/);
+});
+
+test('a client cannot enlarge the request body past the limit', async ({
+  request,
+}) => {
+  const response = await request.post(`${HOSTS.tracker}/`, {
+    data: 'x'.repeat(64 * 1024),
+  });
+  expect(response.status()).toBe(413);
+});

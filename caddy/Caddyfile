@@ -1,0 +1,75 @@
+{
+	# Caddy's request loggers print the client address, headers and full URI, also for errors
+	log default {
+		exclude http.log
+	}
+}
+
+(shared) {
+	{$TLS_DIRECTIVE}
+
+	request_body {
+		max_size 16KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+		-Server
+	}
+}
+
+(backend) {
+	reverse_proxy backend:8080 {
+		# Overwrite, never append: a visitor must not choose the address the backend sees
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+
+{$LAB_HOST} {
+	import shared
+
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+	@germanRoot {
+		path /
+		header_regexp Accept-Language (?i)^de
+	}
+
+	route {
+		redir @germanRoot /de/ 302
+		redir / /en/ 302
+
+		# No compression here: an encoder would rewrite the ETag the experiment depends on
+		handle /api/* {
+			import backend
+		}
+
+		handle {
+			root * /srv/lab
+			encode zstd gzip
+			try_files {path} {path}/index.html
+			file_server
+		}
+	}
+
+	handle_errors {
+		root * /srv/lab
+		@german path /de /de/*
+		rewrite @german /de/not-found/index.html
+		rewrite * /en/not-found/index.html
+		file_server {
+			status {err.status_code}
+		}
+	}
+}
+
+{$NEWS_HOST}, {$SHOP_HOST}, {$TRACKER_HOST} {
+	import shared
+
+	header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+
+	import backend
+}

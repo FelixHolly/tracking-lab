@@ -1,0 +1,45 @@
+x-logging: &small-logs
+  driver: json-file
+  options:
+    max-size: 1m
+    max-file: '2'
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      LAB_HOST: ${LAB_HOST:-lab.test}
+      NEWS_HOST: ${NEWS_HOST:-news.test}
+      SHOP_HOST: ${SHOP_HOST:-shop.test}
+      TRACKER_HOST: ${TRACKER_HOST:-tracker.test}
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE-tls internal}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist/apps/frontend/browser:/srv/lab:ro
+      - caddy_data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging: *small-logs
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      TRACKINGLAB_SITES_LAB: ${LAB_HOST:-lab.test}
+      TRACKINGLAB_SITES_NEWS: ${NEWS_HOST:-news.test}
+      TRACKINGLAB_SITES_SHOP: ${SHOP_HOST:-shop.test}
+      TRACKINGLAB_SITES_TRACKER: ${TRACKER_HOST:-tracker.test}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8081/actuator/health']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *small-logs
+
+volumes:
+  caddy_data:
