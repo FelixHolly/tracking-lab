@@ -5,6 +5,7 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DossierStore } from '../../dossier/dossier-store';
 import { SITE_NAME } from '../../config/site';
 import { LOCALES } from '../../i18n/locale';
 import { LocaleService } from '../../i18n/locale.service';
@@ -17,11 +18,14 @@ import { LocaleService } from '../../i18n/locale.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeader {
+  private readonly dossier = inject(DossierStore);
   private readonly localeService = inject(LocaleService);
 
   protected readonly siteName = SITE_NAME;
   protected readonly locale = this.localeService.locale;
   protected readonly text = this.localeService.text;
+
+  protected readonly entryCount = computed(() => this.dossier.entries().length);
 
   protected readonly languages = computed(() =>
     LOCALES.map((locale) => ({

@@ -12,6 +12,8 @@
     }
   </nav>
   <a class="dossier-link" [routerLink]="['/', locale(), 'dossier']"
-    >{{ text().dossierLink }}</a
-  >
+    >{{ text().dossierLink }} @if (entryCount() > 0) {
+    <span class="dossier-count">{{ entryCount() }}</span>
+    }
+  </a>
 </header>

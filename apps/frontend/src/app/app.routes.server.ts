@@ -16,6 +16,11 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: everyLocale,
   },
   {
+    path: ':lang/dossier',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: everyLocale,
+  },
+  {
     path: ':lang/lab',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: everyLocale,

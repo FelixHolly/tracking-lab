@@ -2,6 +2,11 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import {
+  ETAG_ENTRY,
+  REQUEST_ENTRY,
+  seedDossier,
+} from '../../dossier/dossier-testing';
 import { SiteHeader } from './site-header';
 
 @Component({ template: '<app-site-header />', imports: [SiteHeader] })
@@ -41,5 +46,15 @@ describe('SiteHeader', () => {
     expect(host.querySelector('a.dossier-link')?.getAttribute('href')).toBe(
       '/de/dossier',
     );
+  });
+
+  it('shows how many experiments are in the dossier', async () => {
+    sessionStorage.clear();
+    expect((await render('/en')).querySelector('.dossier-count')).toBeNull();
+    TestBed.resetTestingModule();
+    seedDossier(REQUEST_ENTRY, ETAG_ENTRY);
+    const host = await render('/en');
+    expect(host.querySelector('.dossier-count')?.textContent).toBe('2');
+    sessionStorage.clear();
   });
 });

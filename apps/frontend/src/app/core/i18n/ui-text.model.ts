@@ -41,6 +41,8 @@ export interface UiText {
     title: string;
     subtitle: string;
     empty: string;
+    tab: string;
+    fromStep: string;
     location: string;
     device: string;
     identifier: string;

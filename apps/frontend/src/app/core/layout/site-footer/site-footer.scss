@@ -9,4 +9,8 @@
   p {
     margin: 0;
   }
+
+  app-forget-button {
+    margin-block-start: var(--space-4);
+  }
 }

@@ -1,0 +1,27 @@
+<h1>{{ text().dossier.title }}</h1>
+
+@if (groups().length > 0) {
+<p class="lead">{{ subtitle() }}</p>
+
+<div class="folder" [attr.data-tab]="text().dossier.tab">
+  @for (group of groups(); track group.category) {
+  <h2>{{ group.heading }}</h2>
+  <dl>
+    @for (fact of group.facts; track fact.id) {
+    <div class="fact">
+      <dt>{{ fact.label }}</dt>
+      @if (fact.value) {
+      <dd>{{ fact.value }}</dd>
+      }
+      <a [routerLink]="fact.link" [attr.aria-label]="fact.linkLabel"
+        >[{{ fact.step }}]</a
+      >
+    </div>
+    }
+  </dl>
+  }
+</div>
+} @else {
+<p class="lead">{{ text().dossier.empty }}</p>
+<a class="onward" [routerLink]="['/', locale()]">{{ text().notFound.home }}</a>
+}

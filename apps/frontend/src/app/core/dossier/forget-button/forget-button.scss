@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.message {
+  margin: 0;
+
+  &:not(:empty) {
+    margin-block-start: var(--space-3);
+  }
+}

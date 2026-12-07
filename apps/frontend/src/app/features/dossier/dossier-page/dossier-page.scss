@@ -1,0 +1,12 @@
+.fact a {
+  grid-column: 2;
+  grid-row: 2;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  text-align: end;
+}
+
+.fact dd {
+  grid-column: 1;
+  grid-row: 2;
+}

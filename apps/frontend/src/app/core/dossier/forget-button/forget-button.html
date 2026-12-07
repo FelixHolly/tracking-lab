@@ -1,0 +1,14 @@
+@if (hasEntries()) {
+<button
+  class="button quiet"
+  type="button"
+  [attr.aria-busy]="busy() ? 'true' : null"
+  (click)="forget()"
+>
+  {{ text().forget.button }}
+</button>
+}
+<p class="message" aria-live="polite">
+  @if (!hasEntries()) { @switch (forgotten()) { @case ('done') { {{
+  text().forget.done }} } @case ('partial') { {{ text().forget.partial }} } } }
+</p>

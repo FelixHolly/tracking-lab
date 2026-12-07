@@ -71,6 +71,8 @@ export const UI_TEXT_EN = {
     subtitle:
       'What a tracker could know about you after {done} of 8 experiments',
     empty: 'Nothing yet. Run the first experiment.',
+    tab: 'Visitor file',
+    fromStep: 'From step {n}',
     location: 'Where you are',
     device: 'What you use',
     identifier: 'How you are recognised',

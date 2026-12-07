@@ -39,3 +39,13 @@
   padding-block: var(--space-2);
   font-size: var(--step--1);
 }
+
+.dossier-count {
+  margin-inline-start: 0.3em;
+  padding: 0.2em 0.45em;
+  background: var(--folder);
+  border: 1px solid var(--folder-edge);
+  border-radius: var(--radius);
+  color: var(--on-folder);
+  font: 700 0.8125rem/1 var(--font-typed);
+}
