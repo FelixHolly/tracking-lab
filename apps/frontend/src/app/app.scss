@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+main {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: var(--page);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+
+  &:focus {
+    outline: none;
+  }
+}

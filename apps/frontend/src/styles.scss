@@ -1,1 +1,140 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#f3f5f4, #14181a);
+  --surface: light-dark(#ffffff, #1c2225);
+  --ink: light-dark(#1b2326, #e6eae8);
+  --muted: light-dark(#55626a, #a3afb4);
+  --rule: light-dark(#c3ccc8, #323b40);
+  --accent: light-dark(#2b3fa0, #a9b6ff);
+  --on-accent: light-dark(#ffffff, #14181a);
+  --accent-wash: light-dark(#e4e8f7, #232a45);
+  --folder: light-dark(#ecdfb4, #3a3421);
+  --folder-edge: light-dark(#b9a66a, #6d6238);
+  --on-folder: light-dark(#2a2412, #efe3bb);
+
+  --font-text: 'Vollkorn Variable', 'Iowan Old Style', Georgia, serif;
+  --font-typed: 'Courier Prime', 'Courier New', monospace;
+
+  --step--1: 0.9375rem;
+  --step-0: 1.125rem;
+  --step-1: 1.375rem;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.125rem, 1.6rem + 2.6vw, 3.25rem);
+
+  --leading-text: 1.6;
+  --leading-tight: 1.15;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+
+  --measure: 34rem;
+  --page: calc(var(--measure) + 2 * var(--space-5));
+  --radius: 0.25rem;
+  --focus: 0.1875rem solid var(--accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--step-0) / var(--leading-text) var(--font-text);
+  font-variant-numeric: oldstyle-nums;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 0.125rem;
+}
+
+h1 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-3);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+pre {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font: 400 0.9375rem/1.55 var(--font-typed);
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.note {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.onward {
+  display: block;
+  margin-block-start: var(--space-6);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.button {
+  min-block-size: 3rem;
+  padding: 0.85em 1.4em;
+  background: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--on-accent);
+  font: 600 var(--step-0) / 1.2 var(--font-text);
+  cursor: pointer;
+
+  &:disabled {
+    background: transparent;
+    border-color: var(--muted);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  &.quiet {
+    background: transparent;
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
