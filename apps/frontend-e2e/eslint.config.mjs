@@ -6,8 +6,13 @@ const eslintConfig = [
   ...baseConfig,
   {
     files: ['**/*.ts', '**/*.js'],
-    // Override or add rules here
-    rules: {},
+    rules: {
+      'playwright/no-skipped-test': ['warn', { allowConditional: true }],
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['expectNoViolations'] },
+      ],
+    },
   },
 ];
 

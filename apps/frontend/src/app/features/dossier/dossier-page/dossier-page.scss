@@ -1,12 +1,13 @@
+.fact dd {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  grid-column: 1 / -1;
+}
+
 .fact a {
-  grid-column: 2;
-  grid-row: 2;
+  flex: none;
   min-inline-size: 1.5rem;
   min-block-size: 1.5rem;
   text-align: end;
-}
-
-.fact dd {
-  grid-column: 1;
-  grid-row: 2;
 }

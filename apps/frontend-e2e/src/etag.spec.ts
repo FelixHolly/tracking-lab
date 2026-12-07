@@ -17,15 +17,25 @@ test.describe('the cache validator experiment', () => {
   test('a first run ends in the expected outcome', async ({
     page,
   }, testInfo) => {
-    const expected = expectedOutcome(testInfo.project.name, 'etag');
     await run(page, 'Run this on my browser');
-    await expect(runner(page)).toHaveAttribute('data-outcome', expected);
-    if (expected === 'exposed') {
-      await expect(page.locator('.headline')).toContainText(
-        'seen this number 2 times',
-      );
-      await expect(page.getByText('If-None-Match:')).toBeVisible();
-    }
+    await expect(runner(page)).toHaveAttribute(
+      'data-outcome',
+      expectedOutcome(testInfo.project.name, 'etag'),
+    );
+  });
+
+  test('a recognised browser sees the header it sent', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      expectedOutcome(testInfo.project.name, 'etag') !== 'exposed',
+      'this engine does not reuse its copy',
+    );
+    await run(page, 'Run this on my browser');
+    await expect(page.locator('.headline')).toContainText(
+      'seen this number 2 times',
+    );
+    await expect(page.getByText('If-None-Match:')).toBeVisible();
   });
 
   test('check again counts one more visit', async ({ page }) => {

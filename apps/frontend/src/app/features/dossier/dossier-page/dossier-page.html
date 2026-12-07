@@ -10,12 +10,12 @@
     @for (fact of group.facts; track fact.id) {
     <div class="fact">
       <dt>{{ fact.label }}</dt>
-      @if (fact.value) {
-      <dd>{{ fact.value }}</dd>
-      }
-      <a [routerLink]="fact.link" [attr.aria-label]="fact.linkLabel"
-        >[{{ fact.step }}]</a
-      >
+      <dd>
+        <span>{{ fact.value }}</span>
+        <a [routerLink]="fact.link" [attr.aria-label]="fact.linkLabel"
+          >[{{ fact.step }}]</a
+        >
+      </dd>
     </div>
     }
   </dl>

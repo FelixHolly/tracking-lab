@@ -45,7 +45,7 @@ describe('DossierPage', () => {
     ]);
     const first = page.querySelector('.folder .fact');
     expect(first?.querySelector('dt')?.textContent?.trim()).toBe('IP address');
-    expect(first?.querySelector('dd')?.textContent?.trim()).toBe('203.0.113.7');
+    expect(first?.querySelector('dd span')?.textContent).toBe('203.0.113.7');
   });
 
   it('links each fact to its experiment by step', async () => {
@@ -75,7 +75,8 @@ describe('DossierPage', () => {
     expect(page.querySelector('.folder dt')?.textContent?.trim()).toBe(
       'Cache copy not reused',
     );
-    expect(page.querySelector('.folder dd')).toBeNull();
+    expect(page.querySelector('.folder dd span')?.textContent).toBe('');
+    expect(page.querySelector('.folder dd a')?.textContent?.trim()).toBe('[6]');
   });
 
   it('counts the entries in the subtitle', async () => {
