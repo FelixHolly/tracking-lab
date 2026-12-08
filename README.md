@@ -12,15 +12,15 @@ who are: the code a visitor is shown on the site is the code in this repository,
 
 ## What is in it today
 
-Eight experiments are planned, in three parts. Two are built:
+Eight experiments are planned, in three parts. Six are built:
 
 | Step | Experiment                            | Technique                      | State   |
 | ---- | ------------------------------------- | ------------------------------ | ------- |
 | 1    | What you send before anything happens | IP address and request headers | built   |
-| 2    | A number with your name on it         | First-party cookie and storage | planned |
-| 3    | One invisible image                   | Tracking pixel                 | planned |
-| 4    | Followed from site to site            | Third-party cookie             | planned |
-| 5    | The same trip without that cookie     | Link decoration                | planned |
+| 2    | A number with your name on it         | First-party cookie and storage | built   |
+| 3    | One invisible image                   | Tracking pixel                 | built   |
+| 4    | Followed from site to site            | Third-party cookie             | built   |
+| 5    | The same trip without that cookie     | Link decoration                | built   |
 | 6    | An identifier without a cookie        | ETag tracking                  | built   |
 | 7    | The cookie that comes back            | Cookie respawning              | planned |
 | 8    | Nothing stored at all                 | Canvas fingerprint             | planned |
@@ -32,17 +32,17 @@ The site is available in English and German.
 The site holds itself to nine rules. Each one is enforced by a test, so breaking a rule fails
 the pipeline.
 
-| #   | Rule                                                                                                           | Proven by                                                                                              |
-| --- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 1   | Before a button is pressed, a page sets no cookie, stores nothing and calls no API.                            | `apps/frontend-e2e/src/privacy/before-any-press.spec.ts`                                               |
-| 2   | A button press does only what the box next to the button says.                                                 | `apps/frontend-e2e/src/etag.spec.ts`, `home.spec.ts`, and `experiment-runner.spec.ts` in the front end |
-| 3   | Nothing about visitors is written to disk: no database, no access log, no request data in application logs.    | `apps/frontend-e2e/src/privacy/logs.spec.ts`                                                           |
-| 4   | In server memory, anything that came from a visitor is held only as a keyed hash. The key is random per start. | `StorableTypesTest`, `KeyedHasherTest`                                                                 |
-| 5   | Every server record is deleted at most 60 minutes after it was created. Later visits do not extend it.         | `ExpiringStoreTest`, `StorePropertiesTest`                                                             |
-| 6   | No visitor data goes to anyone else: no analytics, no CDN, no hosted fonts, no lookup services.                | `apps/frontend-e2e/src/fixtures.ts` fails every test in which a request leaves the four hostnames      |
-| 7   | "Forget everything" deletes the server records at once and clears what the experiments stored in the browser.  | `apps/frontend-e2e/src/dossier.spec.ts`, `forget.spec.ts`                                              |
-| 8   | The code shown is the code that ran. It is read from the source files at build time.                           | `apps/frontend-e2e/src/shown-code.spec.ts`, `tools/shown-code/shown-code.test.mjs`                     |
-| 9   | The demo hostnames (a news site, a shop, a tracker) do nothing unless a visitor started a run in the lab.      | `apps/frontend-e2e/src/privacy/demo-hosts.spec.ts`, `SiteRoutingTest`                                  |
+| #   | Rule                                                                                                           | Proven by                                                                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1   | Before a button is pressed, a page sets no cookie, stores nothing and calls no API.                            | `apps/frontend-e2e/src/privacy/before-any-press.spec.ts`                                                     |
+| 2   | A button press does only what the box next to the button says.                                                 | `apps/frontend-e2e/src/etag.spec.ts`, `home.spec.ts`, and `experiment-runner.spec.ts` in the front end       |
+| 3   | Nothing about visitors is written to disk: no database, no access log, no request data in application logs.    | `apps/frontend-e2e/src/privacy/logs.spec.ts`                                                                 |
+| 4   | In server memory, anything that came from a visitor is held only as a keyed hash. The key is random per start. | `StorableTypesTest`, `KeyedHasherTest`                                                                       |
+| 5   | Every server record is deleted at most 60 minutes after it was created. Later visits do not extend it.         | `ExpiringStoreTest`, `RunStoreTest`, and the cookie lifetime checks in the browser tests of each step        |
+| 6   | No visitor data goes to anyone else: no analytics, no CDN, no hosted fonts, no lookup services.                | `apps/frontend-e2e/src/fixtures.ts` fails every test in which a request leaves the four hostnames            |
+| 7   | "Forget everything" deletes the server records at once and clears what the experiments stored in the browser.  | `apps/frontend-e2e/src/dossier.spec.ts`, `third-party-cookie.spec.ts`, `forget.spec.ts`                      |
+| 8   | The code shown is the code that ran. It is read from the source files at build time.                           | `apps/frontend-e2e/src/shown-code.spec.ts`, `tools/shown-code/shown-code.test.mjs`                           |
+| 9   | The demo hostnames (a news site, a shop, a tracker) do nothing unless a visitor started a run in the lab.      | `apps/frontend-e2e/src/privacy/demo-hosts.spec.ts`, `third-party-cookie.spec.ts`, `PublisherControllersTest` |
 
 Accessibility is tested the same way: `apps/frontend-e2e/src/accessibility.spec.ts` runs AXE
 against every page in both languages and both colour schemes and accepts zero violations of
@@ -57,6 +57,13 @@ WCAG 2.2 AA.
 - `caddy/`: one Caddy server in front of four hostnames. The lab runs on one; the other three
   play a news site, a shop and a tracker for the cross-site experiments.
 
+The news site, the shop and the tracker are the same backend under other hostnames. Their
+pages are plain HTML in `apps/backend/src/main/resources/sites/`, and the scripts the tracker
+hands to other sites are in `apps/backend/src/main/resources/tracker/`. They answer with an
+explanation page or a plain image unless the request belongs to a run that a visitor started
+in the lab. Such a run is one record on the server; the lab takes it off the server when it
+reads the result.
+
 ### How a technique is structured
 
 Every technique has one id, for example `etag`, and lives in two places:
@@ -67,6 +74,8 @@ Every technique has one id, for example `etag`, and lives in two places:
   everything".
 - `apps/backend/src/main/java/com/trackinglab/<id>/`: the server side, if the technique has
   one. The package name is the id without hyphens.
+- `apps/backend/src/main/resources/tracker/<id>.js`: the script the tracker runs on other
+  sites, if the technique has one.
 
 A technique never imports from another technique. Lint rules enforce this.
 
