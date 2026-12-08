@@ -66,7 +66,15 @@
 	}
 }
 
-{$NEWS_HOST}, {$SHOP_HOST}, {$TRACKER_HOST} {
+{$NEWS_HOST}, {$SHOP_HOST} {
+	import shared
+
+	header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; script-src https://{$TRACKER_HOST}; img-src https://{$TRACKER_HOST}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+	import backend
+}
+
+{$TRACKER_HOST} {
 	import shared
 
 	header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"

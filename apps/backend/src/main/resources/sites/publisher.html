@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{{siteName}}</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        max-inline-size: 36rem;
+        margin: 1.5rem auto 4rem;
+        padding-inline: 1.25rem;
+        font:
+          1.0625rem/1.6 Georgia,
+          'Times New Roman',
+          serif;
+      }
+      .demo {
+        margin-block-end: 2.5rem;
+        padding: 0.75rem 1rem;
+        border: 2px solid;
+        font:
+          0.9375rem/1.5 system-ui,
+          sans-serif;
+      }
+      .demo p {
+        margin-block: 0.5rem;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+      a {
+        display: inline-block;
+        padding-block: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    {{body}}
+{{embed}}
+  </body>
+</html>

@@ -96,3 +96,21 @@ test('unknown path shows the not-found page in its language', async ({
   expect(other.status()).toBe(404);
   expect(await other.text()).toContain('This page does not exist');
 });
+
+test('the publisher sites allow the tracker and nothing else', async ({
+  request,
+}) => {
+  for (const origin of [HOSTS.news, HOSTS.shop]) {
+    const response = await request.get(`${origin}/`);
+    expect(response.headers()['content-security-policy'], origin).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'; script-src https://tracker.localhost; img-src https://tracker.localhost; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    );
+  }
+});
+
+test("the tracker's own pages may load nothing", async ({ request }) => {
+  const response = await request.get(`${HOSTS.tracker}/`);
+  expect(response.headers()['content-security-policy']).toBe(
+    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+  );
+});
