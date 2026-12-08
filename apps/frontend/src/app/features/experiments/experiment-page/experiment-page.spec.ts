@@ -136,4 +136,12 @@ describe('ExperimentPage', () => {
     const page = await open('/de/lab/canvas-fingerprint');
     expect(page.textContent).toContain('Diese Seite gibt es nicht');
   });
+
+  it('hands the run in the address to the runner, which clears the address', async () => {
+    const { Router } = await import('@angular/router');
+    await open('/en/lab/etag?run=k3f9Qw2LxT0aBc8dEfGhIj');
+    await new Promise((done) => setTimeout(done));
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/en/lab/etag');
+  });
 });

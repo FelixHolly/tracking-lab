@@ -18,6 +18,7 @@ import {
   ExperimentResult,
   RegistryEntry,
 } from '../experiment.model';
+import { LEAVE_PAGE } from '../leave-page';
 import { ExperimentRunner } from './experiment-runner';
 
 @Component({
@@ -62,10 +63,12 @@ function deferred<T>(): Deferred<T> {
 describe('ExperimentRunner', () => {
   let contexts: CollectorContext[];
   let fixture: ComponentFixture<ExperimentRunner>;
+  let left: string[];
 
   beforeEach(() => {
     sessionStorage.clear();
     contexts = [];
+    left = [];
   });
 
   afterEach(() => vi.useRealTimers());
@@ -95,14 +98,16 @@ describe('ExperimentRunner', () => {
   async function render(
     entry: RegistryEntry,
     inputs: Record<string, unknown> = {},
+    startUrl = '/en/lab/etag',
   ): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([{ path: '**', component: Blank }]),
+        { provide: LEAVE_PAGE, useValue: (url: string) => left.push(url) },
       ],
     });
-    await TestBed.inject(Router).navigateByUrl('/en/lab/etag');
+    await TestBed.inject(Router).navigateByUrl(startUrl);
     fixture = TestBed.createComponent(ExperimentRunner);
     fixture.componentRef.setInput('entry', entry);
     fixture.componentRef.setInput('content', ETAG_CONTENT_EN);
@@ -341,5 +346,108 @@ describe('ExperimentRunner', () => {
     expect(host.getAttribute('data-outcome')).toBe('exposed');
     expect(host.textContent).toContain('Hat in deinem Browser funktioniert');
     expect(button(host).textContent?.trim()).toBe('Noch einmal prüfen');
+  });
+
+  describe('trips', () => {
+    const RUN = 'k3f9Qw2LxT0aBc8dEfGhIj';
+    const TRIP_URL = 'https://news.localhost/article?run=' + RUN;
+    const LEAVING: ExperimentResult<unknown> = {
+      outcome: { kind: 'inconclusive', reason: 'trip-underway' },
+      readout: null,
+      facts: [],
+      state: { run: RUN },
+      continueAt: TRIP_URL,
+    };
+    const hold = (run: string) =>
+      sessionStorage.setItem('held-runs', JSON.stringify({ etag: { run } }));
+    const returned = (entry: RegistryEntry, run: string) =>
+      render(entry, { returnedRun: run }, `/en/lab/etag?run=${run}&x=1`);
+
+    it('leaves for a trip', async () => {
+      const host = await render(entryWith(async () => LEAVING));
+      await press(host);
+      const dossier = TestBed.inject(DossierStore);
+      expect(left).toEqual([TRIP_URL]);
+      expect(dossier.heldRun('etag')).toEqual({ run: RUN });
+      expect(dossier.entries()).toEqual([]);
+      expect(host.getAttribute('data-outcome')).toBeNull();
+      expect(button(host).getAttribute('aria-busy')).toBeNull();
+      await press(host);
+      expect(contexts).toHaveLength(2);
+    });
+
+    it('picks up the result on return', async () => {
+      hold(RUN);
+      const host = await returned(
+        entryWith(async () => ({ ...EXPOSED, state: {} })),
+        RUN,
+      );
+      await settle();
+      const dossier = TestBed.inject(DossierStore);
+      expect(contexts).toHaveLength(1);
+      expect(contexts[0].state).toEqual({ run: RUN });
+      expect(contexts[0].returnedRun).toBe(RUN);
+      expect(host.getAttribute('data-outcome')).toBe('exposed');
+      expect(dossier.entryFor('etag')?.outcome).toBe('exposed');
+      expect(dossier.heldRun('etag')).toBeUndefined();
+      expect(TestBed.inject(Router).url).toBe('/en/lab/etag');
+      expect(left).toEqual([]);
+    });
+
+    it('does nothing for a run this tab did not start', async () => {
+      const host = await returned(
+        entryWith(async () => EXPOSED),
+        RUN,
+      );
+      await settle();
+      expect(contexts).toEqual([]);
+      expect(host.getAttribute('data-outcome')).toBeNull();
+      expect(TestBed.inject(Router).url).toBe('/en/lab/etag');
+    });
+
+    it('does nothing for a run other than the held one', async () => {
+      hold('AAAAAAAAAAAAAAAAAAAAAA');
+      await returned(
+        entryWith(async () => EXPOSED),
+        RUN,
+      );
+      await settle();
+      expect(contexts).toEqual([]);
+      expect(TestBed.inject(DossierStore).heldRun('etag')).toEqual({
+        run: 'AAAAAAAAAAAAAAAAAAAAAA',
+      });
+    });
+
+    it('keeps the held run when the result cannot be fetched', async () => {
+      hold(RUN);
+      const host = await returned(
+        entryWith(async () => FAILED),
+        RUN,
+      );
+      await settle();
+      expect(host.getAttribute('data-outcome')).toBe('failed');
+      expect(host.textContent).toContain('That did not work.');
+      expect(TestBed.inject(DossierStore).heldRun('etag')).toEqual({
+        run: RUN,
+      });
+    });
+
+    it('a new press hands the held run to the collector', async () => {
+      hold(RUN);
+      const host = await render(entryWith(async () => LEAVING));
+      await press(host);
+      expect(contexts[0].state).toEqual({ run: RUN });
+      expect(contexts[0].returnedRun).toBeNull();
+    });
+
+    it("passes the page's locale to the collector", async () => {
+      const host = await render(
+        entryWith(async () => EXPOSED),
+        {},
+        '/de/lab/etag',
+      );
+      await press(host);
+      expect(contexts[0].locale).toBe('de');
+    });
   });
 });

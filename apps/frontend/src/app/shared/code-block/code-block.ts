@@ -8,6 +8,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class CodeBlock {
   readonly code = input.required<string>();
-  readonly language = input.required<'typescript' | 'java'>();
+  readonly language = input.required<'typescript' | 'java' | 'javascript'>();
   readonly caption = input.required<string>();
 }

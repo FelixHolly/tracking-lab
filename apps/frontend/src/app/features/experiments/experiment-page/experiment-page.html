@@ -18,7 +18,11 @@
 <p>{{ paragraph }}</p>
 }
 
-<app-experiment-runner [entry]="entry()" [content]="content()" />
+<app-experiment-runner
+  [entry]="entry()"
+  [content]="content()"
+  [returnedRun]="run() ?? null"
+/>
 
 <div class="sections">
   <details>

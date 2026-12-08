@@ -10,6 +10,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DossierStore } from '../../../core/dossier/dossier-store';
 import { FORMAT_LOCALE } from '../../../core/i18n/locale';
 import { LocaleService } from '../../../core/i18n/locale.service';
@@ -20,6 +21,7 @@ import {
   RegistryEntry,
 } from '../experiment.model';
 import { stepOf } from '../lab-path';
+import { LEAVE_PAGE } from '../leave-page';
 
 const TIMEOUT_MS = 10_000;
 
@@ -47,9 +49,13 @@ export class ExperimentRunner {
   readonly entry = input.required<RegistryEntry>();
   readonly content = input.required<ExperimentContent>();
   readonly runLabel = input<string>();
+  readonly returnedRun = input<string | null>(null);
 
   private readonly dossier = inject(DossierStore);
   private readonly localeService = inject(LocaleService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly leavePage = inject(LEAVE_PAGE);
 
   protected readonly text = this.localeService.text;
   protected readonly interactive = signal(false);
@@ -112,10 +118,30 @@ export class ExperimentRunner {
   });
 
   constructor() {
-    afterNextRender(() => this.interactive.set(true));
+    afterNextRender(() => {
+      this.interactive.set(true);
+      this.pickUpTrip();
+    });
   }
 
-  protected async run(): Promise<void> {
+  // Runs without a press, which is only right for a trip that a press in this tab started.
+  private pickUpTrip(): void {
+    const returned = this.returnedRun();
+    if (returned === null) {
+      return;
+    }
+    const held = this.dossier.heldRun(this.entry().definition.id);
+    if (held?.['run'] === returned) {
+      void this.run(returned);
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {},
+      replaceUrl: true,
+    });
+  }
+
+  protected async run(returnedRun: string | null = null): Promise<void> {
     if (this.running()) {
       return;
     }
@@ -129,13 +155,24 @@ export class ExperimentRunner {
       const result = await Promise.race([
         technique.collect({
           fetch: globalThis.fetch.bind(globalThis),
-          state: this.dossier.entryFor(id)?.state ?? {},
+          state:
+            this.dossier.heldRun(id) ?? this.dossier.entryFor(id)?.state ?? {},
           signal: abort.signal,
+          locale: this.localeService.locale(),
+          returnedRun,
         }),
         timedOut,
       ]);
       if (this.entry().definition.id !== id) {
         return;
+      }
+      if (result.continueAt !== undefined) {
+        this.dossier.holdRun(id, result.state);
+        this.leavePage(result.continueAt);
+        return;
+      }
+      if (returnedRun !== null && result.outcome.kind !== 'failed') {
+        this.dossier.releaseRun(id);
       }
       this.shownRun.set({ result, readout: technique.readout });
       this.dossier.record({

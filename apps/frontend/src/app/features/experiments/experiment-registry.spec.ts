@@ -80,6 +80,16 @@ describe('experiment registry', () => {
   );
 
   it.each(entries)(
+    '%s: both locales have the same labels',
+    async (_id, entry) => {
+      const [english, german] = await contents(entry);
+      expect(Object.keys(german.labels ?? {}).sort()).toEqual(
+        Object.keys(english.labels ?? {}).sort(),
+      );
+    },
+  );
+
+  it.each(entries)(
     '%s: the intro is at most two sentences',
     async (_id, entry) => {
       for (const content of await contents(entry)) {

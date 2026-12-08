@@ -12,7 +12,7 @@ import { LocaleService } from '../../../core/i18n/locale.service';
 import { fill } from '../../../core/i18n/ui-text.model';
 import { CodeBlock } from '../../../shared/code-block/code-block';
 import { findExperiment } from '../experiment-registry';
-import { IsoDate } from '../experiment.model';
+import { IsoDate, ShownCode } from '../experiment.model';
 import { ResolvedExperiment } from '../experiment.resolver';
 import { ExperimentRunner } from '../experiment-runner/experiment-runner';
 import { LAB_PATH, actOf, nextAvailable, stepOf } from '../lab-path';
@@ -26,6 +26,8 @@ import { LAB_PATH, actOf, nextAvailable, stepOf } from '../lab-path';
 })
 export class ExperimentPage {
   readonly experiment = input.required<ResolvedExperiment>();
+  /** The address parameter `run`, present when the visitor returns from a trip. */
+  readonly run = input<string>();
 
   private readonly dossier = inject(DossierStore);
   private readonly localeService = inject(LocaleService);
@@ -83,11 +85,7 @@ export class ExperimentPage {
   protected readonly code = computed(() =>
     this.experiment().code.map((file) => ({
       ...file,
-      caption: `${
-        file.label === 'browser'
-          ? this.text().codeBrowser
-          : this.text().codeServer
-      }: ${file.path.slice(file.path.lastIndexOf('/') + 1)}`,
+      caption: `${this.codeLabel(file.label)}: ${file.path.slice(file.path.lastIndexOf('/') + 1)}`,
     })),
   );
 
@@ -111,6 +109,15 @@ export class ExperimentPage {
         }
       : null;
   });
+
+  private codeLabel(label: ShownCode['label']): string {
+    const text = this.text();
+    return {
+      browser: text.codeBrowser,
+      server: text.codeServer,
+      tracker: text.codeTracker,
+    }[label];
+  }
 
   private date(day: IsoDate): string {
     return new Intl.DateTimeFormat(FORMAT_LOCALE[this.locale()], {

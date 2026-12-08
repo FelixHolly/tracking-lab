@@ -109,6 +109,7 @@
       "inputs": [
         "{workspaceRoot}/tools/shown-code/**",
         "{workspaceRoot}/apps/backend/src/main/java/**",
+        "{workspaceRoot}/apps/backend/src/main/resources/tracker/**",
         "{projectRoot}/src/app/features/experiments/**"
       ],
       "outputs": ["{projectRoot}/src/generated/shown-code"],

@@ -1,4 +1,5 @@
 import { CollectorContext } from '../experiment.model';
+import { collectorContext } from '../testing/collector-context';
 import { ScriptedReply, scriptedFetch } from '../testing/scripted-fetch';
 import { collectEtag } from './etag.collector';
 
@@ -19,12 +20,7 @@ function run(
   overrides: Partial<CollectorContext> = {},
 ) {
   const scripted = scriptedFetch(replies);
-  const context: CollectorContext = {
-    fetch: scripted.fetch,
-    state: {},
-    signal: new AbortController().signal,
-    ...overrides,
-  };
+  const context = collectorContext({ fetch: scripted.fetch, ...overrides });
   return { result: collectEtag(context), calls: scripted.calls };
 }
 

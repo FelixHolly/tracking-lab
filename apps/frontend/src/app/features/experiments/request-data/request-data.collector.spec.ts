@@ -1,3 +1,4 @@
+import { collectorContext } from '../testing/collector-context';
 import { ScriptedReply, scriptedFetch } from '../testing/scripted-fetch';
 import { collectRequestData } from './request-data.collector';
 
@@ -18,7 +19,9 @@ const ANSWER = {
 function run(reply: ScriptedReply, signal = new AbortController().signal) {
   const scripted = scriptedFetch([reply]);
   return {
-    result: collectRequestData({ fetch: scripted.fetch, state: {}, signal }),
+    result: collectRequestData(
+      collectorContext({ fetch: scripted.fetch, signal }),
+    ),
     calls: scripted.calls,
   };
 }

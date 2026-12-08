@@ -61,12 +61,17 @@ export interface ExperimentResult<TReadout> {
   readout: TReadout | null;
   facts: readonly DossierFact[];
   state: TechniqueState;
+  /** Set when the experiment goes on at another site: the address to open next. */
+  continueAt?: string;
 }
 
 export interface CollectorContext {
   fetch: typeof fetch;
   state: TechniqueState;
   signal: AbortSignal;
+  locale: Locale;
+  /** The run named in the address, when the visitor returns from a trip this tab started. */
+  returnedRun: string | null;
 }
 
 export type Collector<TReadout> = (
@@ -101,8 +106,8 @@ export interface ExperimentContent {
 }
 
 export interface ShownCode {
-  label: 'browser' | 'server';
-  language: 'typescript' | 'java';
+  label: 'browser' | 'server' | 'tracker';
+  language: 'typescript' | 'java' | 'javascript';
   path: string;
   code: string;
 }
