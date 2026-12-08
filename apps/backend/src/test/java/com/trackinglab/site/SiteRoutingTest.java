@@ -43,7 +43,7 @@ class SiteRoutingTest {
         mvc = MockMvcBuilders.standaloneSetup(
                         new LabProbe(),
                         new BareProbe(),
-                        new SiteHomeController(sites, new SiteNameProperties("Tracking Lab")))
+                        new SiteHomeController(SiteTesting.pages()))
                 .addFilters(new SiteRoleFilter(new SiteRoleResolver(sites)))
                 .addInterceptors(new SiteRoleInterceptor())
                 .build();
