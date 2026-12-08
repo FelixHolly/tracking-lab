@@ -14,9 +14,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 /**
- * The tracker's side of the trip. It is loaded by two different sites and keeps one cookie
- * on its own domain. If the browser shows it the same cookie on both sites, the two visits
- * belong to one person as far as the tracker is concerned.
+ * The tracker's side of the trip. Two different sites load it, and it keeps one cookie on its own
+ * domain. The same cookie on both sites tells the tracker that both visits belong to one person.
  */
 @Service
 class ThirdPartyCookieService implements TripTechnique {

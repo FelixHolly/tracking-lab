@@ -14,9 +14,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 /**
- * The tracker's side of the trip, this time without a cookie of its own. Its script wrote a
- * number into the link on the first site. If the same number is reported from the second
- * site, the tracker has connected the two visits.
+ * The tracker's side of the trip, without a cookie of its own. Its script wrote a number into the
+ * link on the first site; the same number reported from the second site connects the two visits.
  */
 @Service
 class LinkDecorationService implements TripTechnique {
