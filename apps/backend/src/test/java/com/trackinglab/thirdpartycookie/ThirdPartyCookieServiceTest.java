@@ -192,4 +192,13 @@ class ThirdPartyCookieServiceTest {
         assertThat(service.isLive(runId)).isFalse();
         assertThat(seen(runId, NEWS, null)).isEmpty();
     }
+
+    @Test
+    void aShopCookieProvesNothingWhileTheNewsCookieNeverCameBack() {
+        String runId = start();
+        seen(runId, NEWS, null);
+        String onShop = seen(runId, SHOP, null).orElseThrow();
+        seen(runId, SHOP, onShop);
+        assertThat(finish(runId).verdict()).isEqualTo("unclear");
+    }
 }

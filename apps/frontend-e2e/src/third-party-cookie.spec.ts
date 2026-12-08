@@ -129,7 +129,12 @@ test('a visitor who does not wait gets the true result or none, never an error',
     'data-outcome',
     new RegExp(`^(inconclusive|protected|${expected})$`),
   );
-  await expect(page.locator('.headline')).not.toBeEmpty();
+  // Too fast to tell must never read as "a different cookie on each site".
+  await expect(page.locator('.headline')).toHaveText(
+    new RegExp(
+      `^(The trip did not give a clear result\\.|The tracker never loaded on either site\\.|${HEADLINES[expected].replace(/[.']/g, '.')})$`,
+    ),
+  );
 });
 
 test('the publisher pages and the tracker are inert without a live run', async ({

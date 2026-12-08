@@ -46,7 +46,7 @@ export const THIRD_PARTY_COOKIE_CONTENT_DE = {
     'Probier das: Mach den Ausflug noch einmal in einem anderen Browser oder in einem privaten Fenster und vergleiche die Ergebnisse.',
   howItWorks: [
     'Die Nachrichtenseite und der Shop enthalten beide eine Zeile, die ein Skript von unserem Tracker lädt. Echte Websites haben solche Zeilen für Werbung, Statistik oder Teilen-Knöpfe.',
-    'Ein Cookie gehört der Website, die es gesetzt hat, nicht der Seite, die du gerade ansiehst. Das Cookie des Trackers wird deshalb von jeder Seite aus, die ihn lädt, an den Tracker geschickt. Weil du in dem Moment die Website von jemand anderem besuchst, heißt es Drittanbieter-Cookie.',
+    'Ein Cookie gehört der Website, die es gesetzt hat, nicht der Seite, die du gerade ansiehst. Wenn dein Browser nicht eingreift, wird das Cookie des Trackers deshalb von jeder Seite aus, die ihn lädt, an den Tracker geschickt. Weil du in dem Moment die Website von jemand anderem besuchst, heißt es Drittanbieter-Cookie.',
     'Auf jeder Seite hat das Skript des Trackers zweimal bei seinem Server angefragt. Die erste Antwort hat versucht, das Cookie zu setzen. Die zweite Anfrage hat gezeigt, ob dein Browser es zurückschickt.',
     'Unser Server hat dann verglichen, was auf den beiden Websites ankam. Dieselbe Nummer auf beiden heißt: ein gemeinsamer Cookie-Topf. Verschiedene Nummern heißen: Dein Browser führt pro Website einen eigenen Topf. Gar keine Nummer heißt: Er hat das Cookie abgelehnt.',
     'Die Laufnummer in der Adresse bringt nur dein Ergebnis zurück auf diese Seite. Sie hat die Besuche nicht verbunden. Sie ist aber ein kleines Beispiel für die Technik im nächsten Schritt.',

@@ -449,5 +449,22 @@ describe('ExperimentRunner', () => {
       await press(host);
       expect(contexts[0].locale).toBe('de');
     });
+
+    it('keeps an earlier result when a new trip is abandoned', async () => {
+      const host = await render(entryWith(async () => LEAVING));
+      const dossier = TestBed.inject(DossierStore);
+      dossier.record({
+        techniqueId: 'etag',
+        step: 6,
+        ranAt: '2026-12-08T10:00:00.000Z',
+        outcome: 'exposed',
+        facts: [],
+        state: {},
+      });
+      await press(host);
+      expect(dossier.entryFor('etag')?.outcome).toBe('exposed');
+      expect(dossier.entries()).toHaveLength(1);
+      expect(dossier.heldRun('etag')).toEqual({ run: RUN });
+    });
   });
 });

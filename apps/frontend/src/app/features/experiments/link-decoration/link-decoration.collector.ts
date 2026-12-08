@@ -173,7 +173,7 @@ function failed(): ExperimentResult<LinkDecorationReadout> {
 }
 
 function isVerdict(value: unknown): value is DecorationVerdict {
-  return typeof value === 'string' && value in JUDGED;
+  return typeof value === 'string' && Object.hasOwn(JUDGED, value);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

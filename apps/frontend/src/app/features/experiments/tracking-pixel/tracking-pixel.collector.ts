@@ -25,28 +25,49 @@ export const collectTrackingPixel: Collector<TrackingPixelReadout> = async ({
   fetch,
   signal,
 }) => {
+  let run: Run | undefined;
   try {
-    const run = await startRun(fetch, signal);
+    run = await startRun(fetch, signal);
 
     // Twice: the first answer may set the tracker's cookie, the second request shows whether it stuck.
     // A page fetches one image address only once, so the two addresses differ in a counter.
-    const first = await loadImage(`${run.pixelUrl}&n=1`);
-    const second = await loadImage(`${run.pixelUrl}&n=2`);
+    const first = await loadImage(`${run.pixelUrl}&n=1`, signal);
+    const second = await loadImage(`${run.pixelUrl}&n=2`, signal);
 
     const noted = await takeResult(run.runId, fetch, signal);
     return result(noted, first || second);
   } catch {
+    if (run) {
+      await discard(run.runId, fetch);
+    }
     return failed();
   }
 };
 
-function loadImage(url: string): Promise<boolean> {
+function loadImage(url: string, signal: AbortSignal): Promise<boolean> {
   return new Promise((done) => {
+    if (signal.aborted) {
+      done(false);
+      return;
+    }
     const image = new Image();
     image.onload = () => done(true);
     image.onerror = () => done(false);
+    signal.addEventListener('abort', () => done(false), { once: true });
     image.src = url;
   });
+}
+
+// Something went wrong after the run began: the tracker's note must not stay behind on the server.
+async function discard(runId: string, fetcher: typeof fetch): Promise<void> {
+  try {
+    await fetcher(`${RUNS}/${encodeURIComponent(runId)}`, {
+      method: 'DELETE',
+      cache: 'no-store',
+    });
+  } catch {
+    return;
+  }
 }
 
 async function startRun(

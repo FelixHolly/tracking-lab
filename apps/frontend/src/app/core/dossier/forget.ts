@@ -22,12 +22,19 @@ export class ForgetService {
 
   /** Resolves to the techniques whose server records could not be confirmed as deleted. */
   async forgetEverything(): Promise<readonly TechniqueId[]> {
-    const kept = [
+    const known = [
       ...this.dossier.entries(),
       ...Object.entries(this.dossier.heldRuns()).map(([id, state]) => ({
         techniqueId: id as TechniqueId,
         state,
       })),
+    ];
+    // A cookie or a count can outlive the tab that knew about it, so every technique is asked.
+    const kept = [
+      ...known,
+      ...(Object.keys(this.cleanups) as TechniqueId[])
+        .filter((id) => known.every((entry) => entry.techniqueId !== id))
+        .map((techniqueId) => ({ techniqueId, state: {} })),
     ];
     // The browser's copy goes first, so that an unreachable server cannot keep it alive.
     this.dossier.clear();

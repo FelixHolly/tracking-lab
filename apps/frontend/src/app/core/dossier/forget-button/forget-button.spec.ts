@@ -72,4 +72,17 @@ describe('ForgetButton', () => {
     expect(host.querySelector('button')).toBeNull();
     expect(sessionStorage.length).toBe(0);
   });
+
+  it('is shown when an earlier tab left something in the browser', async () => {
+    localStorage.setItem('first-party-storage', '{"id":"x"}');
+    try {
+      const host = await render(async () => undefined);
+      expect(host.querySelector('button')).not.toBeNull();
+      await press(host);
+      expect(localStorage.length).toBe(0);
+      expect(host.querySelector('button')).toBeNull();
+    } finally {
+      localStorage.clear();
+    }
+  });
 });

@@ -46,7 +46,6 @@ test('no log line holds request data', async ({ page, request }) => {
   });
   expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
 
-  // Every experiment that stores something or leaves the lab, once.
   await page.goto('/en/lab/first-party-storage');
   await page.getByRole('button', { name: 'Run this on my browser' }).click();
   await expect(page.locator('app-experiment-runner')).toHaveAttribute(
@@ -65,10 +64,11 @@ test('no log line holds request data', async ({ page, request }) => {
   await follow(page, '#to-lab', 'third-party-cookie');
   tripRuns.push(await startTrip(page, 'link-decoration'));
   await expect(page.locator('#to-shop')).toHaveAttribute('href', /fbclid=/);
-  const linkNumber =
+  const linkNumber = String(
     new URL(
-      (await page.locator('#to-shop').getAttribute('href')) ?? '',
-    ).searchParams.get('fbclid') ?? '';
+      String(await page.locator('#to-shop').getAttribute('href')),
+    ).searchParams.get('fbclid'),
+  );
   expect(linkNumber).toMatch(/^[A-Za-z0-9_-]{22}$/);
   await follow(page, '#to-shop', 'link-decoration');
   await follow(page, '#to-lab', 'link-decoration');

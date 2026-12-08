@@ -3,7 +3,10 @@
 (() => {
   const tracker = new URL(document.currentScript.src).origin;
   const address = new URLSearchParams(location.search);
-  const run = address.get('run') ?? '';
+  const run = address.get('run');
+  if (!run) {
+    return;
+  }
 
   const report = (values) => {
     const query = new URLSearchParams({ run, ...values });
@@ -18,12 +21,12 @@
     return;
   }
 
-  // First visit: keep a number in a cookie that belongs to this site, not to the tracker.
+  // No number in the address: keep one in a cookie that belongs to this site, not to the tracker.
   const kept = document.cookie.match(/(?:^|; )visit_id=([A-Za-z0-9_-]{22})/);
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const fresh = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const id = kept ? kept[1] : fresh;
-  document.cookie = `visit_id=${id}; Max-Age=3600; Path=${location.pathname}; Secure; SameSite=Lax`;
+  document.cookie = `visit_id=${id}; Max-Age=3600; Path=${location.pathname.split(';')[0]}; Secure; SameSite=Lax`;
 
   // Write the number into every link that leaves this site, once under a name that
   // blocklists know and once under a name nobody has seen before.

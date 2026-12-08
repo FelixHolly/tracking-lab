@@ -89,7 +89,7 @@ function countInStorage(): StoredNumber | null {
   }
 }
 
-// Storage has no expiry date of its own. A real tracker keeps its number for good; we drop ours after an hour.
+// Storage has no expiry date of its own. A real tracker keeps its number for good; we stop using ours after an hour.
 function readStored(): StoredNumber | null {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw === null) {

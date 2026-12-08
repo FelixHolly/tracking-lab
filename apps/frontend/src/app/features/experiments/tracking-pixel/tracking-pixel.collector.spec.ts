@@ -154,4 +154,31 @@ describe('collectTrackingPixel', () => {
     expect(outcome.kind).toBe('failed');
     expect(loads).toEqual([]);
   });
+
+  it('takes the run off the server when its result could not be read', async () => {
+    const { result, calls } = run([started, { status: 500 }, { status: 404 }]);
+    expect((await result).outcome.kind).toBe('failed');
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      `POST ${RUNS}`,
+      `DELETE ${RUNS}/${RUN}`,
+      `DELETE ${RUNS}/${RUN}`,
+    ]);
+  });
+
+  it('gives up on an image that never answers once the run is aborted', async () => {
+    class SilentImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      src = '';
+    }
+    vi.stubGlobal('Image', SilentImage);
+    const abort = new AbortController();
+    const { result } = run(
+      [started, new TypeError('aborted'), { status: 200, body: {} }],
+      abort.signal,
+    );
+    await new Promise((done) => setTimeout(done));
+    abort.abort();
+    expect((await result).outcome.kind).toBe('failed');
+  });
 });

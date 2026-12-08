@@ -45,7 +45,7 @@ class LinkDecorationService implements TripTechnique {
     }
 
     TripStart start(String previousRunId, String language) {
-        String runId = runs.start(previousRunId, () -> new DecoratedTrip(0, null, 0, false, false));
+        String runId = runs.start(previousRunId, () -> new DecoratedTrip(0, null, 0, null, null));
         return links.start(ID, runId, language);
     }
 
@@ -58,17 +58,17 @@ class LinkDecorationService implements TripTechnique {
         if (site.filter(SiteRole.NEWS::equals).isPresent()) {
             runs.update(runId, trip -> new DecoratedTrip(
                     trip.newsReports() + 1,
-                    Identifiers.isIdentifier(sent) ? hasher.hash(sent) : trip.sent(),
+                    hashOf(sent).orElse(trip.sent()),
                     trip.shopReports(),
-                    trip.knownArrived(),
-                    trip.unknownArrived()));
+                    trip.known(),
+                    trip.unknown()));
         } else if (site.filter(SiteRole.SHOP::equals).isPresent()) {
             runs.update(runId, trip -> new DecoratedTrip(
                     trip.newsReports(),
                     trip.sent(),
                     trip.shopReports() + 1,
-                    trip.knownArrived() || matches(known, trip.sent()),
-                    trip.unknownArrived() || matches(unknown, trip.sent())));
+                    hashOf(known).orElse(trip.known()),
+                    hashOf(unknown).orElse(trip.unknown())));
         }
     }
 
@@ -77,8 +77,8 @@ class LinkDecorationService implements TripTechnique {
                 .map(trip -> new DecorationResult(verdict(trip), trip.newsReports(), trip.shopReports()));
     }
 
-    private boolean matches(String arrived, KeyedHash sent) {
-        return sent != null && Identifiers.isIdentifier(arrived) && hasher.hash(arrived).equals(sent);
+    private Optional<KeyedHash> hashOf(String number) {
+        return Identifiers.isIdentifier(number) ? Optional.of(hasher.hash(number)) : Optional.empty();
     }
 
     private static String verdict(DecoratedTrip trip) {
@@ -88,12 +88,15 @@ class LinkDecorationService implements TripTechnique {
         if (trip.newsReports() == 0 || trip.shopReports() == 0 || trip.sent() == null) {
             return "unclear";
         }
-        if (trip.knownArrived() && trip.unknownArrived()) {
+        // The numbers are compared only now, so the order in which the two pages reported does not matter.
+        boolean known = trip.sent().equals(trip.known());
+        boolean unknown = trip.sent().equals(trip.unknown());
+        if (known && unknown) {
             return "both-arrived";
         }
-        if (trip.unknownArrived()) {
+        if (unknown) {
             return "only-unknown-arrived";
         }
-        return trip.knownArrived() ? "only-known-arrived" : "stripped";
+        return known ? "only-known-arrived" : "stripped";
     }
 }

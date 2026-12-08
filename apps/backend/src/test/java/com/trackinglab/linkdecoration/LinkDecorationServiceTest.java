@@ -144,4 +144,12 @@ class LinkDecorationServiceTest {
         ticker.advance(Duration.ofMinutes(60));
         assertThat(service.isLive(runId)).isFalse();
     }
+
+    @Test
+    void theOrderInWhichTheReportsArriveDoesNotMatter() {
+        String runId = service.start(null, "en").runId();
+        service.reported(runId, SHOP, null, NUMBER, NUMBER);
+        service.reported(runId, NEWS, NUMBER, null, null);
+        assertThat(service.finish(runId).orElseThrow().verdict()).isEqualTo("both-arrived");
+    }
 }

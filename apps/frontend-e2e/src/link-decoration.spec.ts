@@ -31,7 +31,7 @@ async function openShopWithout(
 test('the trip ends in the expected outcome', async ({ page }, testInfo) => {
   await startTrip(page, TECHNIQUE);
   const link = await decoratedLink(page);
-  const number = link.searchParams.get('fbclid') ?? '';
+  const number = link.searchParams.get('fbclid');
   expect(number).toMatch(NUMBER);
   expect(link.searchParams.get('visit_ref')).toBe(number);
 

@@ -8,7 +8,7 @@ export const LINK_DECORATION_CONTENT_DE = {
   ],
   disclosure: [
     'Du machst denselben kurzen Ausflug in diesem Tab: zu unserer Demo-Nachrichtenseite, dann zu unserem Demo-Shop, dann zurück hierher.',
-    'Auf der Nachrichtenseite speichert das Skript des Trackers eine Zufallszahl in einem Cookie, das der Nachrichtenseite gehört. Es hält 60 Minuten.',
+    'Auf der Nachrichtenseite speichert das Skript des Trackers eine Zufallszahl in einem Cookie, das der Nachrichtenseite gehört. Es hält 60 Minuten. Wird die Zahl unterwegs aus dem Link entfernt, macht das Skript im Shop dasselbe.',
     'Das Skript hängt diese Zahl an den Link zum Shop. Im Shop liest es die Zahl aus der Adresse.',
     'Der Server des Trackers merkt sich von jeder Seite einen Hash der Zahl.',
     'Die Adresse jeder Seite enthält eine Laufnummer, damit diese Seite dir bei der Rückkehr dein Ergebnis zeigen kann.',
@@ -51,7 +51,7 @@ export const LINK_DECORATION_CONTENT_DE = {
   followUp:
     'Probier das: Sieh dir auf der Nachrichtenseite die Adresse des Links an, bevor du klickst. Im Shop schau in die Adresszeile.',
   howItWorks: [
-    'Das Skript des Trackers läuft innerhalb der Seite der Nachrichtenseite. Dort darf es, was die Nachrichtenseite selbst darf, auch ein Cookie setzen, das der Nachrichtenseite gehört. Browser behandeln dieses Cookie wie jedes andere Cookie der Website, die du gerade besuchst.',
+    'Das Skript des Trackers läuft innerhalb der Seite der Nachrichtenseite. Dort darf es, was die Nachrichtenseite selbst darf, auch ein Cookie setzen, das der Nachrichtenseite gehört. Für deinen Browser sieht es aus wie ein Cookie der Website, die du gerade besuchst.',
     'Dann ändert das Skript jeden Link, der zu einer anderen Website führt, und hängt seine Nummer an die Adresse. Solche Anhängsel hast du schon gesehen: lange Codes hinter einem Fragezeichen, mit Namen wie fbclid oder gclid.',
     'Im Shop liest dasselbe Skript die Nummer aus der Adresse und meldet sie dem Tracker. Der Tracker weiß jetzt, dass der Besucher der Nachrichtenseite und der Besucher des Shops dieselbe Person sind. Ein Cookie der eigenen Domain des Trackers war nicht beteiligt.',
     'Wir haben die Nummer zweimal angehängt: einmal unter einem Namen, den Sperrlisten kennen, fbclid, und einmal unter einem Namen, den wir uns ausgedacht haben, visit_ref. Browser, die Links säubern, arbeiten mit Listen bekannter Namen, ein neuer Name kommt also durch.',

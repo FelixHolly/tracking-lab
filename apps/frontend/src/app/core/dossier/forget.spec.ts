@@ -146,4 +146,15 @@ describe('ForgetService', () => {
       refuse.mockRestore();
     }
   });
+
+  it('also asks techniques that left no entry in this tab', async () => {
+    const asked: unknown[] = [];
+    const { service } = setUp({
+      'first-party-storage': async () => async (state) => {
+        asked.push(state);
+      },
+    });
+    expect(await service.forgetEverything()).toEqual([]);
+    expect(asked).toEqual([{}]);
+  });
 });

@@ -27,7 +27,7 @@ export const FIRST_PARTY_STORAGE_CONTENT_EN = {
   howItWorks: [
     'A cookie is a short text that a server hands to your browser together with its answer. From then on your browser attaches it to every request it sends to the same address. Our server put a random number into one, so each later request tells it which browser is asking.',
     'The second number does not travel by itself. A script on this page wrote it into the storage your browser keeps for this site, and reads it from there. A script that can read it can also send it wherever it likes.',
-    'Both numbers stay when you reload the page or close the tab. Ours end after 60 minutes because we chose that. A site is free to choose two years, or to renew the note on every visit.',
+    'Both numbers stay when you reload the page or close the tab. Our cookie ends after 60 minutes because we chose that, and our script stops using the stored number once it is that old. A site is free to choose two years, or to renew the note on every visit.',
     'We marked this cookie so that scripts cannot read it and so that your browser sends it to this one experiment only. Few sites limit their cookies this much.',
     'On its own this lets one site recognise you on that site. The next steps show what changes when the same company is present on many sites.',
   ],
@@ -51,7 +51,7 @@ export const FIRST_PARTY_STORAGE_CONTENT_EN = {
   protection: [
     'Deleting cookies and site data in your browser settings removes both numbers. The site then sees a new visitor.',
     'A private window keeps cookies and storage only until you close it.',
-    'Blocking all cookies also breaks logins and shopping baskets, which work the same way. That is why browsers leave the cookies of the site you are visiting alone.',
+    'Blocking all cookies also breaks logins and shopping baskets, which work the same way. That is why browsers do not block the cookies of the site you are visiting.',
   ],
   labels: {
     tab: 'Kept in your browser',

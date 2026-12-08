@@ -8,7 +8,7 @@ export const LINK_DECORATION_CONTENT_EN = {
   ],
   disclosure: [
     'You take the same short trip in this tab: our demo news site, then our demo shop, then back here.',
-    "On the news site, the tracker's script saves a random number in a cookie that belongs to the news site. It lasts 60 minutes.",
+    "On the news site, the tracker's script saves a random number in a cookie that belongs to the news site. It lasts 60 minutes. If the number is removed from the link on the way, the script does the same on the shop.",
     'The script adds that number to the link to the shop. On the shop it reads the number from the address.',
     "The tracker's server remembers a hash of the number from each site.",
     'The address of each page carries a run number, so that this page can show your result when you return.',
@@ -49,7 +49,7 @@ export const LINK_DECORATION_CONTENT_EN = {
   followUp:
     'Try this: on the news site, look at the address of the link before you click it. In the shop, look at the address bar.',
   howItWorks: [
-    "The tracker's script runs inside the news site's page. There it may do what the news site itself may do, including setting a cookie that belongs to the news site. Browsers treat that cookie like any other cookie of the site you are visiting.",
+    "The tracker's script runs inside the news site's page. There it may do what the news site itself may do, including setting a cookie that belongs to the news site. To your browser it looks like a cookie of the site you are visiting.",
     'The script then changes every link that leads to another site and appends its number to the address. You have seen such additions: long codes after a question mark, with names like fbclid or gclid.',
     "In the shop, the same script reads the number from the address and reports it to the tracker. The tracker now knows that the visitor on the news site and the visitor in the shop are the same person. No cookie of the tracker's own domain was involved.",
     'We added the number twice: once under a name that blocklists know, fbclid, and once under a name we made up, visit_ref. Browsers that clean links work from lists of known names, so a new name passes.',

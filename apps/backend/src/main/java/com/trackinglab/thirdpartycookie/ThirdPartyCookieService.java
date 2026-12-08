@@ -95,8 +95,11 @@ class ThirdPartyCookieService implements TripTechnique {
         }
         if (shop.arrived() != null) {
             // The shop showed a cookie. The same one as on the news site means one jar for all sites.
-            boolean same = shop.arrived().equals(news.arrived()) || shop.arrived().equals(news.issued());
-            return same ? "linked" : "kept-apart";
+            if (shop.arrived().equals(news.arrived()) || shop.arrived().equals(news.issued())) {
+                return "linked";
+            }
+            // A different one only counts once the news site's own cookie is known to have been kept.
+            return news.arrived() != null ? "kept-apart" : "unclear";
         }
         // Two requests on the shop and still no cookie, and none came back on the news site either.
         return shop.requests() >= 2 && news.arrived() == null ? "not-accepted" : "unclear";

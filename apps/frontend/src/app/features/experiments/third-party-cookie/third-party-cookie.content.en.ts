@@ -45,7 +45,7 @@ export const THIRD_PARTY_COOKIE_CONTENT_EN = {
     'Try this: take the trip again in another browser, or in a private window, and compare the results.',
   howItWorks: [
     'The news site and the shop both contain one line that loads a script from our tracker. Real sites carry such lines for advertising, statistics or share buttons.',
-    "A cookie belongs to the site that set it, not to the page you are looking at. The tracker's cookie is therefore sent to the tracker from every page that loads it. Because you are visiting someone else's site at that moment, it is called a third-party cookie.",
+    "A cookie belongs to the site that set it, not to the page you are looking at. Unless your browser steps in, the tracker's cookie is therefore sent to the tracker from every page that loads it. Because you are visiting someone else's site at that moment, it is called a third-party cookie.",
     "On each page the tracker's script asked its server twice. The first answer tried to set the cookie. The second request showed whether your browser sent it back.",
     'Our server then compared what it received on the two sites. The same number on both means one shared cookie jar. Different numbers mean your browser keeps a separate jar per site. No number at all means it refused the cookie.',
     'The run number in the address only brings your result back to this page. It is not what connected the visits. It is, though, a small example of the technique in the next step.',

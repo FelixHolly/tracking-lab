@@ -19,7 +19,7 @@ const DEFENCES = [
 ] as const;
 
 for (const defence of DEFENCES) {
-  test(defence.name, async ({ playwright, browserName, baseURL }) => {
+  test(`${defence.name}`, async ({ playwright, browserName, baseURL }) => {
     test.skip(browserName !== 'firefox', 'only Firefox takes this setting');
     const browser = await playwright.firefox.launch({
       firefoxUserPrefs: {
