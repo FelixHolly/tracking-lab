@@ -76,4 +76,34 @@ class ExpiringStoreTest {
         }
         assertThat(store.size()).isLessThanOrEqualTo(3);
     }
+
+    @Test
+    void updateOfAnAbsentKeyCreatesNothing() {
+        ExpiringStore<Visit> store = store(10);
+        assertThat(store.update(key, visit -> new Visit(visit.count() + 1))).isEmpty();
+        assertThat(store.size()).isZero();
+    }
+
+    @Test
+    void updateKeepsTheOriginalExpiry() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        ticker.advance(Duration.ofMinutes(59));
+        assertThat(store.update(key, visit -> new Visit(visit.count() + 1))).contains(new Visit(2));
+        ticker.advance(Duration.ofMinutes(1));
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void takeReturnsTheRecordAndRemovesIt() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        assertThat(store.take(key)).contains(new Visit(1));
+        assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void takeOfAnAbsentKeyIsEmpty() {
+        assertThat(store(10).take(key)).isEmpty();
+    }
 }

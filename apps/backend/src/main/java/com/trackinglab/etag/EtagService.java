@@ -49,12 +49,9 @@ class EtagService {
     }
 
     private boolean countVisit(String token) {
-        KeyedHash key = hasher.hash(token);
-        if (sightings.find(key).isEmpty()) {
-            return false;
-        }
-        sightings.upsert(key, () -> new EtagSighting(1, false), seen -> new EtagSighting(seen.visits() + 1, true));
-        return true;
+        return sightings
+                .update(hasher.hash(token), seen -> new EtagSighting(seen.visits() + 1, true))
+                .isPresent();
     }
 
     private Optional<KeyedHash> keyOf(String token) {

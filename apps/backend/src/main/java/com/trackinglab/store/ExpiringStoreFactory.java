@@ -3,6 +3,7 @@ package com.trackinglab.store;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
 import com.github.benmanes.caffeine.cache.Ticker;
+import java.time.Duration;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,6 +25,10 @@ public class ExpiringStoreFactory {
                 .executor(Runnable::run)
                 .expireAfter(new FromCreation<V>(properties.lifetime().toNanos()))
                 .build());
+    }
+
+    public Duration lifetime() {
+        return properties.lifetime();
     }
 
     private record FromCreation<V>(long lifetimeNanos) implements Expiry<KeyedHash, V> {
