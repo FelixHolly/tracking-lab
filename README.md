@@ -141,3 +141,7 @@ hostname.
 IP geolocation by [DB-IP](https://db-ip.com), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The lookup runs against a file on
 the server. No address is sent to a lookup service.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The location data has its own licence, see above.
