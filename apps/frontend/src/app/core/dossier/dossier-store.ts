@@ -7,17 +7,34 @@ import {
   signal,
 } from '@angular/core';
 import { TechniqueId } from '../techniques/technique-id';
-import { DossierEntry, parseDossier } from './dossier.model';
+import {
+  DossierEntry,
+  HeldRuns,
+  TechniqueState,
+  parseDossier,
+  parseHeldRuns,
+} from './dossier.model';
 
 const STORAGE_KEY = 'dossier';
+const HELD_RUNS_KEY = 'held-runs';
 
 @Injectable({ providedIn: 'root' })
 export class DossierStore {
   private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly recorded = signal<readonly DossierEntry[]>(this.restore());
 
+  private readonly held = signal<HeldRuns>(
+    parseHeldRuns(
+      this.withStorage((storage) => storage.getItem(HELD_RUNS_KEY)) ?? null,
+    ),
+  );
+
   readonly entries = computed(() =>
     [...this.recorded()].sort((first, second) => first.step - second.step),
+  );
+  readonly heldRuns = this.held.asReadonly();
+  readonly isEmpty = computed(
+    () => this.recorded().length === 0 && Object.keys(this.held()).length === 0,
   );
 
   entryFor(id: TechniqueId): DossierEntry | undefined {
@@ -39,9 +56,36 @@ export class DossierStore {
     );
   }
 
+  heldRun(id: TechniqueId): TechniqueState | undefined {
+    return this.held()[id];
+  }
+
+  holdRun(id: TechniqueId, state: TechniqueState): void {
+    this.setHeld({ ...this.held(), [id]: state });
+  }
+
+  releaseRun(id: TechniqueId): void {
+    this.setHeld(
+      Object.fromEntries(
+        Object.entries(this.held()).filter(([held]) => held !== id),
+      ),
+    );
+  }
+
   clear(): void {
     this.recorded.set([]);
+    this.held.set({});
     this.withStorage((storage) => storage.removeItem(STORAGE_KEY));
+    this.withStorage((storage) => storage.removeItem(HELD_RUNS_KEY));
+  }
+
+  private setHeld(runs: HeldRuns): void {
+    this.held.set(runs);
+    this.withStorage((storage) =>
+      Object.keys(runs).length > 0
+        ? storage.setItem(HELD_RUNS_KEY, JSON.stringify(runs))
+        : storage.removeItem(HELD_RUNS_KEY),
+    );
   }
 
   private restore(): readonly DossierEntry[] {

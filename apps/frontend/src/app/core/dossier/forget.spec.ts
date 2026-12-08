@@ -5,7 +5,10 @@ import { ETAG_ENTRY, REQUEST_ENTRY, seedDossier } from './dossier-testing';
 import { CleanupLoader, ForgetService, TECHNIQUE_CLEANUPS } from './forget';
 
 describe('ForgetService', () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
 
   function setUp(cleanups: Partial<Record<TechniqueId, CleanupLoader>>) {
     TestBed.configureTestingModule({
@@ -88,5 +91,59 @@ describe('ForgetService', () => {
     const { service, dossier } = setUp({});
     expect(await service.forgetEverything()).toEqual([]);
     expect(dossier.entries()).toEqual([]);
+  });
+
+  it('cleans up a held run with its own state', async () => {
+    const held = { run: 'k3f9Qw2LxT0aBc8dEfGhIj' };
+    const seen: unknown[] = [];
+    const { service, dossier } = setUp({
+      'third-party-cookie': async () => async (state) => {
+        seen.push(state);
+      },
+    });
+    dossier.holdRun('third-party-cookie', held);
+    expect(await service.forgetEverything()).toEqual([]);
+    expect(seen).toEqual([held]);
+    expect(dossier.heldRuns()).toEqual({});
+  });
+
+  it('empties both browser stores, also when every cleanup fails', async () => {
+    seedDossier(ETAG_ENTRY);
+    localStorage.setItem('first-party-storage', '{"id":"x"}');
+    sessionStorage.setItem('something-else', 'x');
+    const { service } = setUp({
+      etag: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(await service.forgetEverything()).toEqual(['etag']);
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('names a technique once when its entry and its held run both fail', async () => {
+    seedDossier({ ...ETAG_ENTRY, techniqueId: 'third-party-cookie', step: 4 });
+    const { service, dossier } = setUp({
+      'third-party-cookie': async () => async () => {
+        throw new Error('server unreachable');
+      },
+    });
+    dossier.holdRun('third-party-cookie', { run: 'k3f9Qw2LxT0aBc8dEfGhIj' });
+    expect(await service.forgetEverything()).toEqual(['third-party-cookie']);
+  });
+
+  it('survives a browser that refuses to clear its stores', async () => {
+    seedDossier(ETAG_ENTRY);
+    const { service } = setUp({ etag: async () => async () => undefined });
+    const refuse = vi
+      .spyOn(Storage.prototype, 'clear')
+      .mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+    try {
+      expect(await service.forgetEverything()).toEqual([]);
+    } finally {
+      refuse.mockRestore();
+    }
   });
 });

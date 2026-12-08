@@ -95,4 +95,54 @@ describe('DossierStore', () => {
     store.record(entry());
     expect(store.entries()).toHaveLength(1);
   });
+
+  describe('held runs', () => {
+    const state = { run: 'k3f9Qw2LxT0aBc8dEfGhIj' };
+
+    it('keeps a held run for the tab', () => {
+      freshStore().holdRun('third-party-cookie', state);
+      const store = freshStore();
+      expect(store.heldRun('third-party-cookie')).toEqual(state);
+      expect(store.heldRun('etag')).toBeUndefined();
+      expect(store.entries()).toEqual([]);
+    });
+
+    it('releases a held run', () => {
+      const store = freshStore();
+      store.holdRun('third-party-cookie', state);
+      store.releaseRun('third-party-cookie');
+      expect(store.heldRun('third-party-cookie')).toBeUndefined();
+      expect(freshStore().heldRuns()).toEqual({});
+    });
+
+    it('clear removes entries and held runs', () => {
+      const store = freshStore();
+      store.record(entry());
+      store.holdRun('third-party-cookie', state);
+      store.clear();
+      expect(store.heldRuns()).toEqual({});
+      expect(sessionStorage.length).toBe(0);
+    });
+
+    it('is not empty with only a held run', () => {
+      const store = freshStore();
+      expect(store.isEmpty()).toBe(true);
+      store.holdRun('third-party-cookie', state);
+      expect(store.isEmpty()).toBe(false);
+      store.releaseRun('third-party-cookie');
+      store.record(entry());
+      expect(store.isEmpty()).toBe(false);
+    });
+
+    it('holds runs in memory when storage throws', () => {
+      const blocked = () => {
+        throw new DOMException('blocked', 'SecurityError');
+      };
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+      const store = freshStore();
+      expect(() => store.holdRun('third-party-cookie', state)).not.toThrow();
+      expect(store.heldRun('third-party-cookie')).toEqual(state);
+    });
+  });
 });

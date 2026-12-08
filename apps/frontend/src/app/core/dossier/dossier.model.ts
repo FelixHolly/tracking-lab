@@ -25,6 +25,20 @@ export const FACT_KEYS = [
   'came-from',
   'cache-identifier',
   'cache-not-reused',
+  'cookie-identifier',
+  'storage-identifier',
+  'storage-refused',
+  'seen-by-tracker',
+  'tracker-cookie-kept',
+  'tracker-cookie-refused',
+  'pixel-blocked',
+  'followed-by-cookie',
+  'third-party-cookie-kept-apart',
+  'third-party-cookie-refused',
+  'tracker-not-loaded',
+  'followed-by-link',
+  'known-parameter-removed',
+  'link-identifiers-removed',
 ] as const;
 
 export type FactKey = (typeof FACT_KEYS)[number];
@@ -35,13 +49,18 @@ export interface DossierFact {
   value: string;
 }
 
+export type TechniqueState = Readonly<Record<string, string>>;
+
+/** Runs of trips that left this tab and have not come back yet, by technique. */
+export type HeldRuns = Partial<Record<TechniqueId, TechniqueState>>;
+
 export interface DossierEntry {
   techniqueId: TechniqueId;
   step: number;
   ranAt: string;
   outcome: OutcomeKind;
   facts: readonly DossierFact[];
-  state: Readonly<Record<string, string>>;
+  state: TechniqueState;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -84,5 +103,24 @@ export function parseDossier(raw: string | null): DossierEntry[] {
     return Array.isArray(parsed) ? parsed.filter(isEntry) : [];
   } catch {
     return [];
+  }
+}
+
+export function parseHeldRuns(raw: string | null): HeldRuns {
+  if (raw === null) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isObject(parsed)) {
+      return {};
+    }
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([id, state]) => isTechniqueId(id) && isState(state),
+      ),
+    );
+  } catch {
+    return {};
   }
 }

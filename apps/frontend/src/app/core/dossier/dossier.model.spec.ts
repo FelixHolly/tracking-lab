@@ -1,4 +1,4 @@
-import { DossierEntry, parseDossier } from './dossier.model';
+import { DossierEntry, parseDossier, parseHeldRuns } from './dossier.model';
 
 const etag: DossierEntry = {
   techniqueId: 'etag',
@@ -39,5 +39,27 @@ describe('parseDossier', () => {
       'text',
     ]);
     expect(parseDossier(raw)).toEqual([etag]);
+  });
+});
+
+describe('parseHeldRuns', () => {
+  it('keeps the run of a known technique', () => {
+    const raw = '{"third-party-cookie":{"run":"k3f9Qw2LxT0aBc8dEfGhIj"}}';
+    expect(parseHeldRuns(raw)).toEqual({
+      'third-party-cookie': { run: 'k3f9Qw2LxT0aBc8dEfGhIj' },
+    });
+  });
+
+  it.each([
+    null,
+    'not json',
+    '[]',
+    '"text"',
+    '{"no-such-technique":{"run":"x"}}',
+    '{"etag":"x"}',
+    '{"etag":{"run":1}}',
+    '{"etag":["x"]}',
+  ])('drops %s', (raw) => {
+    expect(parseHeldRuns(raw)).toEqual({});
   });
 });

@@ -22,9 +22,7 @@ export class ForgetButton {
   private readonly forgetService = inject(ForgetService);
 
   protected readonly text = inject(LocaleService).text;
-  protected readonly hasEntries = computed(
-    () => this.dossier.entries().length > 0,
-  );
+  protected readonly hasEntries = computed(() => !this.dossier.isEmpty());
   protected readonly busy = signal(false);
   protected readonly forgotten = signal<Forgotten | null>(null);
 

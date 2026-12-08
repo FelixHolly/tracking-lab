@@ -22,12 +22,19 @@ export class ForgetService {
 
   /** Resolves to the techniques whose server records could not be confirmed as deleted. */
   async forgetEverything(): Promise<readonly TechniqueId[]> {
-    const entries = this.dossier.entries();
+    const kept = [
+      ...this.dossier.entries(),
+      ...Object.entries(this.dossier.heldRuns()).map(([id, state]) => ({
+        techniqueId: id as TechniqueId,
+        state,
+      })),
+    ];
     // The browser's copy goes first, so that an unreachable server cannot keep it alive.
     this.dossier.clear();
+    emptyBrowserStores();
     const fetcher = globalThis.fetch.bind(globalThis);
     const outcomes = await Promise.all(
-      entries.map(async ({ techniqueId, state }) => {
+      kept.map(async ({ techniqueId, state }) => {
         try {
           await withinTime(
             (async () => {
@@ -41,7 +48,18 @@ export class ForgetService {
         }
       }),
     );
-    return outcomes.filter((failed) => failed !== null);
+    return [...new Set(outcomes.filter((failed) => failed !== null))];
+  }
+}
+
+// The site keeps nothing else in these stores, so emptying them needs no technique's code.
+function emptyBrowserStores(): void {
+  for (const store of [() => localStorage, () => sessionStorage]) {
+    try {
+      store().clear();
+    } catch {
+      continue;
+    }
   }
 }
 

@@ -60,4 +60,16 @@ describe('ForgetButton', () => {
     );
     expect(sessionStorage.getItem('dossier')).toBeNull();
   });
+
+  it('is shown for a trip that is under way', async () => {
+    sessionStorage.setItem(
+      'held-runs',
+      '{"third-party-cookie":{"run":"k3f9Qw2LxT0aBc8dEfGhIj"}}',
+    );
+    const host = await render(async () => undefined);
+    expect(host.querySelector('button')).not.toBeNull();
+    await press(host);
+    expect(host.querySelector('button')).toBeNull();
+    expect(sessionStorage.length).toBe(0);
+  });
 });

@@ -20,6 +20,7 @@ export interface UiText {
   protection: string;
   codeBrowser: string;
   codeServer: string;
+  codeTracker: string;
   stepOf: string;
   inPreparation: string;
   next: string;
