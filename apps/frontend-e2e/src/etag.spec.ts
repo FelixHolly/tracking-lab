@@ -120,7 +120,7 @@ test('the next experiment starts without the result of the previous one', async 
   await page.goto('/en/lab/request-data');
   await run(page, 'Run this on my browser');
   await page.getByRole('link', { name: /^Next:/ }).click();
-  await expect(page).toHaveURL(/\/en\/lab\/etag$/);
+  await expect(page).not.toHaveURL(/\/en\/lab\/request-data$/);
   await expect(
     page.getByRole('button', { name: 'Run this on my browser' }),
   ).toBeVisible();

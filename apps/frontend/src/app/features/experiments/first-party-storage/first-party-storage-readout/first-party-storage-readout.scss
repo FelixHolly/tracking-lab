@@ -1,0 +1,29 @@
+.folder {
+  margin-block-start: calc(var(--space-5) + 2rem);
+}
+
+dd {
+  overflow-wrap: anywhere;
+}
+
+figure {
+  margin: 0 0 var(--space-3);
+}
+
+figcaption {
+  margin-block-end: var(--space-2);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.attributes {
+  margin-block: 0 var(--space-4);
+  padding-inline-start: 1.25em;
+  font-size: var(--step--1);
+}

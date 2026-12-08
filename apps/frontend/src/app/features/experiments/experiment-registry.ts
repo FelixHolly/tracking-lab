@@ -1,6 +1,7 @@
 import { TechniqueId } from '../../core/techniques/technique-id';
 import { ETAG_DEFINITION } from './etag/etag.definition';
 import { RegistryEntry, ShownCode } from './experiment.model';
+import { FIRST_PARTY_STORAGE_DEFINITION } from './first-party-storage/first-party-storage.definition';
 import { REQUEST_DATA_DEFINITION } from './request-data/request-data.definition';
 
 export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
@@ -22,6 +23,27 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
       ),
     shownCode: () =>
       import('../../../generated/shown-code/request-data.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'first-party-storage': {
+    definition: FIRST_PARTY_STORAGE_DEFINITION,
+    content: {
+      en: () =>
+        import('./first-party-storage/first-party-storage.content.en').then(
+          (m) => m.FIRST_PARTY_STORAGE_CONTENT_EN,
+        ),
+      de: () =>
+        import('./first-party-storage/first-party-storage.content.de').then(
+          (m) => m.FIRST_PARTY_STORAGE_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./first-party-storage/first-party-storage.module').then(
+        (m) => m.FIRST_PARTY_STORAGE_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/first-party-storage.json').then(
         (m) => m.default as ShownCode[],
       ),
   },

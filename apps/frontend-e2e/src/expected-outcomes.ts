@@ -8,9 +8,9 @@ export const EXPECTED_OUTCOMES: Record<
   Engine,
   Partial<Record<string, ExpectedOutcome>>
 > = {
-  chromium: { etag: 'exposed' },
-  firefox: { etag: 'exposed' },
-  webkit: { etag: 'protected' },
+  chromium: { etag: 'exposed', 'first-party-storage': 'exposed' },
+  firefox: { etag: 'exposed', 'first-party-storage': 'exposed' },
+  webkit: { etag: 'protected', 'first-party-storage': 'exposed' },
 };
 
 export function expectedOutcome(

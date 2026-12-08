@@ -10,7 +10,7 @@
     "build": "nx run-many -t build",
     "e2e": "nx e2e frontend-e2e",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
-    "stack:up": "nx build frontend && RATE_LIMIT_PER_MINUTE=6000 docker compose up --build --wait",
+    "stack:up": "nx build frontend && RATE_LIMIT_PER_MINUTE=6000 docker compose up --build --wait && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile",
     "stack:down": "docker compose down",
     "format": "nx format:write"
   },
