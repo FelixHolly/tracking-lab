@@ -1,6 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { expectedOutcome } from './expected-outcomes';
 import { HOSTS, expect, test } from './fixtures';
+import { follow, startTrip } from './trip';
 
 const runner = (page: Page): Locator => page.locator('app-experiment-runner');
 
@@ -94,4 +95,67 @@ test('forget everything still clears the browser when the server is down', async
   ).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
   await context.setOffline(false);
+});
+
+test('the dossier names the trip and what the browser stopped', async ({
+  page,
+}, testInfo) => {
+  await startTrip(page, 'link-decoration');
+  await follow(page, '#to-shop', 'link-decoration');
+  await follow(page, '#to-lab', 'link-decoration');
+  await expect(runner(page)).toHaveAttribute('data-outcome', 'exposed');
+  await startTrip(page, 'third-party-cookie');
+  await follow(page, '#to-shop', 'third-party-cookie');
+  await follow(page, '#to-lab', 'third-party-cookie');
+  const cookieTrip = expectedOutcome(
+    testInfo.project.name,
+    'third-party-cookie',
+  );
+  await expect(runner(page)).toHaveAttribute('data-outcome', cookieTrip);
+
+  await page.goto('/en/dossier');
+  await expect(page.locator('.lead')).toContainText('after 2 of 8 experiments');
+  const folder = page.locator('.folder');
+  await expect(
+    folder.getByRole('heading', { name: 'Where you have been' }),
+  ).toBeVisible();
+  await expect(folder).toContainText(
+    'Demo news site, then demo shop (by link)',
+  );
+  await expect(folder).toContainText(
+    cookieTrip === 'exposed'
+      ? 'Demo news site, then demo shop (by cookie)'
+      : 'Third-party cookie: not accepted',
+  );
+  await folder.getByRole('link', { name: 'From step 5' }).click();
+  await expect(page).toHaveURL(/\/en\/lab\/link-decoration$/);
+});
+
+test('forget everything leaves nothing in the browser and names the demo cookies', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/en/lab/first-party-storage');
+  await page.getByRole('button', { name: 'Run this on my browser' }).click();
+  await expect(runner(page)).toHaveAttribute('data-outcome', 'exposed');
+  await startTrip(page, 'link-decoration');
+  await follow(page, '#to-shop', 'link-decoration');
+  await follow(page, '#to-lab', 'link-decoration');
+  await expect(runner(page)).toHaveAttribute('data-outcome', /.+/);
+
+  await page.getByRole('button', { name: 'Forget everything now' }).click();
+  await expect(
+    page.getByText(
+      'Everything is forgotten. Cookies from the demo sites mean nothing now and expire within the hour.',
+    ),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => sessionStorage.length + localStorage.length),
+  ).toBe(0);
+  expect(
+    await context.cookies([
+      `${HOSTS.lab}/`,
+      `${HOSTS.lab}/api/experiments/first-party-storage/visits`,
+    ]),
+  ).toEqual([]);
 });

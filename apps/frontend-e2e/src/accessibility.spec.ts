@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { HOSTS, expect, test } from './fixtures';
 import { PAGES } from './pages';
+import { follow, startTrip } from './trip';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -81,6 +82,58 @@ test.describe('accessibility', () => {
           'data-outcome',
           'exposed',
         );
+        await expectNoViolations(page);
+      });
+
+      for (const technique of ['first-party-storage', 'tracking-pixel']) {
+        test(`${technique} after a run has no violations`, async ({ page }) => {
+          await page.goto(`/en/lab/${technique}`);
+          await page
+            .getByRole('button', { name: 'Run this on my browser' })
+            .click();
+          await expect(page.locator('app-experiment-runner')).toHaveAttribute(
+            'data-outcome',
+            /.+/,
+          );
+          await expectNoViolations(page);
+        });
+      }
+
+      for (const technique of ['third-party-cookie', 'link-decoration']) {
+        for (const lang of ['en', 'de'] as const) {
+          test(`the ${technique} trip in ${lang} has no violations on any page`, async ({
+            page,
+          }) => {
+            await startTrip(page, technique, lang);
+            await expectNoViolations(page);
+            await follow(page, '#to-shop', technique);
+            await expectNoViolations(page);
+            await follow(page, '#to-lab', technique);
+            await expect(page.locator('app-experiment-runner')).toHaveAttribute(
+              'data-outcome',
+              /.+/,
+            );
+            await expectNoViolations(page);
+          });
+        }
+      }
+
+      for (const host of [HOSTS.news, HOSTS.shop, HOSTS.tracker]) {
+        test(`the explanation page of ${host} has no violations`, async ({
+          page,
+        }) => {
+          await page.goto(`${host}/`);
+          await expectNoViolations(page);
+        });
+      }
+
+      test('the open sections of a trip experiment have no violations', async ({
+        page,
+      }) => {
+        await page.goto('/en/lab/link-decoration');
+        for (const summary of await page.locator('summary').all()) {
+          await summary.click();
+        }
         await expectNoViolations(page);
       });
 

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { HOSTS, expect, test } from '../fixtures';
+import { follow, startTrip } from '../trip';
 
 const WORKSPACE = join(__dirname, '../../../..');
 const PROBE = `LogProbe/${randomBytes(9).toString('base64url')}`;
@@ -16,7 +17,7 @@ const compose = (...args: string[]): string =>
 test.use({ userAgent: PROBE });
 
 test('no log line holds request data', async ({ page, request }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
 
   await page.goto('/en/');
   await page
@@ -44,6 +45,37 @@ test('no log line holds request data', async ({ page, request }) => {
     ];
   });
   expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
+
+  // Every experiment that stores something or leaves the lab, once.
+  await page.goto('/en/lab/first-party-storage');
+  await page.getByRole('button', { name: 'Run this on my browser' }).click();
+  await expect(page.locator('app-experiment-runner')).toHaveAttribute(
+    'data-outcome',
+    /.+/,
+  );
+  await page.goto('/en/lab/tracking-pixel');
+  await page.getByRole('button', { name: 'Run this on my browser' }).click();
+  await expect(page.locator('app-experiment-runner')).toHaveAttribute(
+    'data-outcome',
+    /.+/,
+  );
+  const tripRuns: string[] = [];
+  tripRuns.push(await startTrip(page, 'third-party-cookie'));
+  await follow(page, '#to-shop', 'third-party-cookie');
+  await follow(page, '#to-lab', 'third-party-cookie');
+  tripRuns.push(await startTrip(page, 'link-decoration'));
+  await expect(page.locator('#to-shop')).toHaveAttribute('href', /fbclid=/);
+  const linkNumber =
+    new URL(
+      (await page.locator('#to-shop').getAttribute('href')) ?? '',
+    ).searchParams.get('fbclid') ?? '';
+  expect(linkNumber).toMatch(/^[A-Za-z0-9_-]{22}$/);
+  await follow(page, '#to-shop', 'link-decoration');
+  await follow(page, '#to-lab', 'link-decoration');
+  await expect(page.locator('app-experiment-runner')).toHaveAttribute(
+    'data-outcome',
+    /.+/,
+  );
 
   // Requests that servers like to quote in their error logs.
   const marker = randomBytes(9).toString('hex');
@@ -85,4 +117,18 @@ test('no log line holds request data', async ({ page, request }) => {
   expect(logs).not.toContain(token);
   expect(logs).not.toContain(marker);
   expect(logs).not.toContain('/api/experiments/');
+  for (const secret of [...tripRuns, linkNumber]) {
+    expect(logs).not.toContain(secret);
+  }
+  for (const trace of [
+    'run=',
+    '/article',
+    '/product',
+    'seen.gif',
+    'pixel.gif',
+    'visitor=',
+    'fbclid',
+  ]) {
+    expect(logs, trace).not.toContain(trace);
+  }
 });
