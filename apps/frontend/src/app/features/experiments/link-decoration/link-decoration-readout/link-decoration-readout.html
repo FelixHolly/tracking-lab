@@ -1,0 +1,15 @@
+<p class="headline">{{ text()?.headline }}</p>
+<p>{{ text()?.explanation }}</p>
+
+@if (rows().length > 0) {
+<div class="folder" [attr.data-tab]="labels()['tab']">
+  <dl>
+    @for (row of rows(); track row.label) {
+    <div class="fact">
+      <dt>{{ row.label }}</dt>
+      <dd>{{ row.value }}</dd>
+    </div>
+    }
+  </dl>
+</div>
+}

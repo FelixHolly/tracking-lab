@@ -4,6 +4,7 @@ export type ExpectedOutcome = 'exposed' | 'protected' | 'inconclusive';
 
 // What each engine does as Playwright starts it. A change here is a finding about a browser.
 // WebKit runs like a private window, which keeps no HTTP cache; a normal window is exposed.
+// WebKit also refuses cookies from other sites, as Safari does.
 export const EXPECTED_OUTCOMES: Record<
   Engine,
   Partial<Record<string, ExpectedOutcome>>
@@ -12,16 +13,22 @@ export const EXPECTED_OUTCOMES: Record<
     etag: 'exposed',
     'first-party-storage': 'exposed',
     'tracking-pixel': 'exposed',
+    'third-party-cookie': 'exposed',
+    'link-decoration': 'exposed',
   },
   firefox: {
     etag: 'exposed',
     'first-party-storage': 'exposed',
     'tracking-pixel': 'exposed',
+    'third-party-cookie': 'exposed',
+    'link-decoration': 'exposed',
   },
   webkit: {
     etag: 'protected',
     'first-party-storage': 'exposed',
     'tracking-pixel': 'exposed',
+    'third-party-cookie': 'protected',
+    'link-decoration': 'exposed',
   },
 };
 

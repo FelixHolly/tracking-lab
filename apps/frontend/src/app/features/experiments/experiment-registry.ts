@@ -2,7 +2,9 @@ import { TechniqueId } from '../../core/techniques/technique-id';
 import { ETAG_DEFINITION } from './etag/etag.definition';
 import { RegistryEntry, ShownCode } from './experiment.model';
 import { FIRST_PARTY_STORAGE_DEFINITION } from './first-party-storage/first-party-storage.definition';
+import { LINK_DECORATION_DEFINITION } from './link-decoration/link-decoration.definition';
 import { REQUEST_DATA_DEFINITION } from './request-data/request-data.definition';
+import { THIRD_PARTY_COOKIE_DEFINITION } from './third-party-cookie/third-party-cookie.definition';
 import { TRACKING_PIXEL_DEFINITION } from './tracking-pixel/tracking-pixel.definition';
 
 export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
@@ -66,6 +68,48 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
       ),
     shownCode: () =>
       import('../../../generated/shown-code/tracking-pixel.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'third-party-cookie': {
+    definition: THIRD_PARTY_COOKIE_DEFINITION,
+    content: {
+      en: () =>
+        import('./third-party-cookie/third-party-cookie.content.en').then(
+          (m) => m.THIRD_PARTY_COOKIE_CONTENT_EN,
+        ),
+      de: () =>
+        import('./third-party-cookie/third-party-cookie.content.de').then(
+          (m) => m.THIRD_PARTY_COOKIE_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./third-party-cookie/third-party-cookie.module').then(
+        (m) => m.THIRD_PARTY_COOKIE_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/third-party-cookie.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'link-decoration': {
+    definition: LINK_DECORATION_DEFINITION,
+    content: {
+      en: () =>
+        import('./link-decoration/link-decoration.content.en').then(
+          (m) => m.LINK_DECORATION_CONTENT_EN,
+        ),
+      de: () =>
+        import('./link-decoration/link-decoration.content.de').then(
+          (m) => m.LINK_DECORATION_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./link-decoration/link-decoration.module').then(
+        (m) => m.LINK_DECORATION_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/link-decoration.json').then(
         (m) => m.default as ShownCode[],
       ),
   },

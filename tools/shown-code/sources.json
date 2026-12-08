@@ -35,6 +35,40 @@
       "path": "apps/backend/src/main/java/com/trackinglab/trackingpixel/TrackingPixelService.java"
     }
   ],
+  "third-party-cookie": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/third-party-cookie/third-party-cookie.collector.ts"
+    },
+    {
+      "label": "tracker",
+      "language": "javascript",
+      "path": "apps/backend/src/main/resources/tracker/third-party-cookie.js"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/thirdpartycookie/ThirdPartyCookieService.java"
+    }
+  ],
+  "link-decoration": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/link-decoration/link-decoration.collector.ts"
+    },
+    {
+      "label": "tracker",
+      "language": "javascript",
+      "path": "apps/backend/src/main/resources/tracker/link-decoration.js"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/linkdecoration/LinkDecorationService.java"
+    }
+  ],
   "etag": [
     {
       "label": "browser",

@@ -144,4 +144,16 @@ describe('ExperimentPage', () => {
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/en/lab/etag');
   });
+
+  it('captions a tracker file with the tracker text', async () => {
+    const page = await open('/en/lab/third-party-cookie');
+    const captions = [
+      ...page.querySelectorAll('details:first-of-type figcaption'),
+    ].map((caption) => caption.textContent?.trim());
+    expect(captions).toEqual([
+      'Runs in your browser: third-party-cookie.collector.ts',
+      'Runs on the other sites, loaded from the tracker: third-party-cookie.js',
+      'Runs on our server: ThirdPartyCookieService.java',
+    ]);
+  });
 });
