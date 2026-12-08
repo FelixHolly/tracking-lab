@@ -3,6 +3,7 @@ import { ETAG_DEFINITION } from './etag/etag.definition';
 import { RegistryEntry, ShownCode } from './experiment.model';
 import { FIRST_PARTY_STORAGE_DEFINITION } from './first-party-storage/first-party-storage.definition';
 import { REQUEST_DATA_DEFINITION } from './request-data/request-data.definition';
+import { TRACKING_PIXEL_DEFINITION } from './tracking-pixel/tracking-pixel.definition';
 
 export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
   'request-data': {
@@ -44,6 +45,27 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
       ),
     shownCode: () =>
       import('../../../generated/shown-code/first-party-storage.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'tracking-pixel': {
+    definition: TRACKING_PIXEL_DEFINITION,
+    content: {
+      en: () =>
+        import('./tracking-pixel/tracking-pixel.content.en').then(
+          (m) => m.TRACKING_PIXEL_CONTENT_EN,
+        ),
+      de: () =>
+        import('./tracking-pixel/tracking-pixel.content.de').then(
+          (m) => m.TRACKING_PIXEL_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./tracking-pixel/tracking-pixel.module').then(
+        (m) => m.TRACKING_PIXEL_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/tracking-pixel.json').then(
         (m) => m.default as ShownCode[],
       ),
   },

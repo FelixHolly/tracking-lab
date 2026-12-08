@@ -23,6 +23,18 @@
       "path": "apps/backend/src/main/java/com/trackinglab/firstpartystorage/FirstPartyStorageService.java"
     }
   ],
+  "tracking-pixel": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/tracking-pixel/tracking-pixel.collector.ts"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/trackingpixel/TrackingPixelService.java"
+    }
+  ],
   "etag": [
     {
       "label": "browser",

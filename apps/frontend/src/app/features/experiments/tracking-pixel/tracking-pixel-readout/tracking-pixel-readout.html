@@ -1,0 +1,26 @@
+<p class="headline">{{ text()?.headline }}</p>
+<p>{{ text()?.explanation }}</p>
+
+@if (note(); as note) {
+<div class="folder" [attr.data-tab]="labels()['tab']">
+  <dl>
+    <div class="fact">
+      <dt>{{ labels()['site'] }}</dt>
+      <dd>{{ note.site }}</dd>
+    </div>
+    <div class="fact">
+      <dt>{{ labels()['time'] }}</dt>
+      <dd>
+        <time [attr.datetime]="note.seenAt">{{ note.time }}</time>
+      </dd>
+    </div>
+    @for (row of note.rows; track row.label) {
+    <div class="fact">
+      <dt>{{ row.label }}</dt>
+      <dd>{{ row.value }}</dd>
+    </div>
+    }
+  </dl>
+</div>
+<p class="note">{{ labels()['hashes'] }}</p>
+}
