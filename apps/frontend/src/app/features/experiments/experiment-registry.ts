@@ -1,4 +1,5 @@
 import { TechniqueId } from '../../core/techniques/technique-id';
+import { COOKIE_RESPAWNING_DEFINITION } from './cookie-respawning/cookie-respawning.definition';
 import { ETAG_DEFINITION } from './etag/etag.definition';
 import { RegistryEntry, ShownCode } from './experiment.model';
 import { FIRST_PARTY_STORAGE_DEFINITION } from './first-party-storage/first-party-storage.definition';
@@ -122,6 +123,27 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
     load: () => import('./etag/etag.module').then((m) => m.ETAG_MODULE),
     shownCode: () =>
       import('../../../generated/shown-code/etag.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'cookie-respawning': {
+    definition: COOKIE_RESPAWNING_DEFINITION,
+    content: {
+      en: () =>
+        import('./cookie-respawning/cookie-respawning.content.en').then(
+          (m) => m.COOKIE_RESPAWNING_CONTENT_EN,
+        ),
+      de: () =>
+        import('./cookie-respawning/cookie-respawning.content.de').then(
+          (m) => m.COOKIE_RESPAWNING_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./cookie-respawning/cookie-respawning.module').then(
+        (m) => m.COOKIE_RESPAWNING_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/cookie-respawning.json').then(
         (m) => m.default as ShownCode[],
       ),
   },

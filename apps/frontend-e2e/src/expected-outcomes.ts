@@ -15,6 +15,7 @@ export const EXPECTED_OUTCOMES: Record<
     'tracking-pixel': 'exposed',
     'third-party-cookie': 'exposed',
     'link-decoration': 'exposed',
+    'cookie-respawning': 'exposed',
   },
   firefox: {
     etag: 'exposed',
@@ -22,6 +23,7 @@ export const EXPECTED_OUTCOMES: Record<
     'tracking-pixel': 'exposed',
     'third-party-cookie': 'exposed',
     'link-decoration': 'exposed',
+    'cookie-respawning': 'exposed',
   },
   webkit: {
     etag: 'protected',
@@ -29,6 +31,7 @@ export const EXPECTED_OUTCOMES: Record<
     'tracking-pixel': 'exposed',
     'third-party-cookie': 'protected',
     'link-decoration': 'exposed',
+    'cookie-respawning': 'exposed',
   },
 };
 

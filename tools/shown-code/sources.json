@@ -80,5 +80,12 @@
       "language": "java",
       "path": "apps/backend/src/main/java/com/trackinglab/etag/EtagService.java"
     }
+  ],
+  "cookie-respawning": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/cookie-respawning/cookie-respawning.collector.ts"
+    }
   ]
 }

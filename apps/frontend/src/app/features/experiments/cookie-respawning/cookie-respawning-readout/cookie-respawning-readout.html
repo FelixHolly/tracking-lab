@@ -1,0 +1,25 @@
+<p class="headline">{{ headline() }}</p>
+<p>{{ explanation() }}</p>
+
+@if (jar().length > 0) {
+<div class="folder" [attr.data-tab]="labels()['tab']">
+  <dl>
+    @for (entry of jar(); track $index) {
+    <div class="fact">
+      <dt>{{ entry.moment }}</dt>
+      <dd>
+        @if (entry.cookie; as cookie) {
+        <code>{{ cookie }}</code>
+        } @else {
+        <span class="empty">{{ labels()['empty'] }}</span>
+        }
+      </dd>
+    </div>
+    }
+    <div class="fact">
+      <dt>{{ labels()['copies'] }}</dt>
+      <dd>{{ copies() }}</dd>
+    </div>
+  </dl>
+</div>
+}

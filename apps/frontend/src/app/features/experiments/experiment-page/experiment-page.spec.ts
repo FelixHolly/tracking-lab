@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appRoutes } from '../../../app.routes';
-import { EXPERIMENTS } from '../experiment-registry';
 import { ETAG_DEFINITION } from '../etag/etag.definition';
 
 describe('ExperimentPage', () => {
@@ -94,24 +93,15 @@ describe('ExperimentPage', () => {
   });
 
   it('omits the link after the last available step', async () => {
-    const page = await open('/en/lab/etag');
+    const page = await open('/en/lab/cookie-respawning');
     expect(page.querySelector('a.onward')).toBeNull();
   });
 
   it('links to the next available step', async () => {
-    const etag = EXPERIMENTS.etag;
-    if (!etag) {
-      throw new Error('etag is not registered');
-    }
-    EXPERIMENTS['canvas-fingerprint'] = etag;
-    try {
-      const page = await open('/en/lab/etag');
-      const next = page.querySelector('a.onward');
-      expect(next?.textContent?.trim()).toBe('Next: Nothing stored at all');
-      expect(next?.getAttribute('href')).toBe('/en/lab/canvas-fingerprint');
-    } finally {
-      delete EXPERIMENTS['canvas-fingerprint'];
-    }
+    const page = await open('/en/lab/etag');
+    const next = page.querySelector('a.onward');
+    expect(next?.textContent?.trim()).toBe('Next: The cookie that comes back');
+    expect(next?.getAttribute('href')).toBe('/en/lab/cookie-respawning');
   });
 
   it('renders in German', async () => {
