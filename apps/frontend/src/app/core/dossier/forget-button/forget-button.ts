@@ -23,14 +23,14 @@ export class ForgetButton {
   private readonly forgetService = inject(ForgetService);
 
   protected readonly text = inject(LocaleService).text;
-  // Step 2 leaves a number in localStorage that an earlier tab may have put there.
+  // Steps 2 and 7 leave a number in the browser that an earlier tab may have put there.
   private readonly leftovers = signal(false);
   protected readonly hasEntries = computed(
     () => !this.dossier.isEmpty() || this.leftovers(),
   );
 
   constructor() {
-    afterNextRender(() => this.leftovers.set(storageHoldsSomething()));
+    afterNextRender(() => this.leftovers.set(browserHoldsSomething()));
   }
 
   protected readonly busy = signal(false);
@@ -51,10 +51,11 @@ export class ForgetButton {
   }
 }
 
-function storageHoldsSomething(): boolean {
+// The only cookie a script can see on this site is the one step 7 writes.
+function browserHoldsSomething(): boolean {
   try {
-    return localStorage.length > 0;
+    return localStorage.length > 0 || document.cookie !== '';
   } catch {
-    return false;
+    return document.cookie !== '';
   }
 }

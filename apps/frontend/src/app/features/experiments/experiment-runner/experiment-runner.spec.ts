@@ -476,6 +476,61 @@ describe('ExperimentRunner', () => {
       host.remove();
     });
 
+    it('moves focus to the run button when the action fails', async () => {
+      const host = await render(
+        entryWith(async ({ action }) =>
+          action === 'more' ? { ...FAILED, offers: 'more' } : OFFERING,
+        ),
+        { content: CONTENT },
+      );
+      document.body.append(host);
+      await press(host);
+      await pressFurther(host);
+      expect(further(host)).toBeNull();
+      expect(document.activeElement).toBe(button(host));
+      host.remove();
+    });
+
+    it('leaves focus alone when the page has moved on to another technique', async () => {
+      const pending = deferred<ExperimentResult<unknown>>();
+      let runs = 0;
+      const host = await render(
+        entryWith(() =>
+          ++runs === 1 ? Promise.resolve(OFFERING) : pending.promise,
+        ),
+        { content: CONTENT },
+      );
+      document.body.append(host);
+      await press(host);
+      await pressFurther(host);
+      fixture.componentRef.setInput(
+        'entry',
+        entryWith(async () => EXPOSED, {
+          ...ETAG_DEFINITION,
+          id: 'canvas-fingerprint',
+        }),
+      );
+      await fixture.whenStable();
+      (document.activeElement as HTMLElement | null)?.blur();
+      pending.resolve(EXPOSED);
+      await settle();
+      expect(document.activeElement).toBe(document.body);
+      host.remove();
+    });
+
+    it('names the disclosure as the description of the second button', async () => {
+      const host = await render(
+        entryWith(async () => OFFERING),
+        { content: CONTENT },
+      );
+      await press(host);
+      const described = further(host)?.getAttribute('aria-describedby') ?? '';
+      expect(described).not.toBe('');
+      expect(host.querySelector(`#${described}`)?.textContent?.trim()).toBe(
+        'Reads nothing new.',
+      );
+    });
+
     it('keeps focus on the second button while it is still offered', async () => {
       const host = await render(
         entryWith(async () => OFFERING),

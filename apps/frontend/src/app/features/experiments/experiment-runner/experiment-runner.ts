@@ -94,7 +94,8 @@ export class ExperimentRunner {
   });
 
   protected readonly offered = computed(() => {
-    const name = this.result()?.offers;
+    const result = this.result();
+    const name = result?.outcome.kind === 'failed' ? undefined : result?.offers;
     const text = name ? this.content().actions?.[name] : undefined;
     return name && text ? { name, ...text } : null;
   });
@@ -205,7 +206,11 @@ export class ExperimentRunner {
       clearTimeout(timer);
       this.running.set(false);
       // The pressed button is about to leave the page; focus must not be left on nothing.
-      if (action !== null && this.offered() === null) {
+      if (
+        action !== null &&
+        this.entry().definition.id === id &&
+        this.offered() === null
+      ) {
         this.runButton().nativeElement.focus();
       }
     }

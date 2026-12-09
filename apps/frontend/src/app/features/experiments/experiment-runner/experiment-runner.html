@@ -48,10 +48,11 @@
   <ng-container *ngComponentOutlet="shown.component; inputs: shown.inputs" />
   @if (offered(); as offered) {
   <div class="further">
-    <p>{{ offered.disclosure }}</p>
+    <p id="further-disclosure">{{ offered.disclosure }}</p>
     <button
       class="button quiet"
       type="button"
+      aria-describedby="further-disclosure"
       [attr.aria-busy]="running() ? 'true' : null"
       (click)="run(null, offered.name)"
     >

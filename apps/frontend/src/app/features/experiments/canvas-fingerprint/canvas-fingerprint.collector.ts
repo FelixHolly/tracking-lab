@@ -30,8 +30,8 @@ interface Picture {
 type Result = ExperimentResult<CanvasFingerprintReadout>;
 
 /**
- * Every device draws the same instructions a little differently. The picture is never shown
- * to you; its bytes are turned into a short code that can serve as a number for your device.
+ * Every device draws the same instructions a little differently. The picture is drawn out of
+ * sight, and its bytes are turned into a short code that can serve as a number for your device.
  */
 export const collectCanvasFingerprint: Collector<
   CanvasFingerprintReadout
@@ -125,12 +125,17 @@ function imageOf(canvas: HTMLCanvasElement): string | null {
   }
 }
 
+interface Answer {
+  seenBefore: number;
+  since: number;
+}
+
 /** Only the second button gets here. The code leaves the browser; the picture does not. */
 async function askServer(
   fingerprint: string,
   fetcher: typeof fetch,
   signal: AbortSignal,
-): Promise<number> {
+): Promise<Answer> {
   const response = await fetcher(SIGHTINGS, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -139,24 +144,22 @@ async function askServer(
     signal,
   });
   const answer: unknown = response.ok ? await response.json() : null;
-  const seenBefore =
-    typeof answer === 'object' && answer !== null
-      ? (answer as Record<string, unknown>)['seenBefore']
-      : null;
-  if (typeof seenBefore !== 'number' || seenBefore < 0) {
+  if (!isAnswer(answer)) {
     throw new Error('no answer');
   }
-  return seenBefore;
+  return answer;
 }
 
 // The server counts every sighting of this picture. What this tab sent itself proves nothing,
 // so only sightings from somewhere else count as being recognised.
 function compared(
   picture: Picture,
-  seenBefore: number,
+  { seenBefore, since }: Answer,
   state: TechniqueState,
 ): Result {
-  const own = ownSightings(picture.first, state);
+  // The server starts a new count when the old one has run out, so sightings are kept per count.
+  const count = `${picture.first}@${since}`;
+  const own = sightingsIn(state[count]);
   const seenElsewhere = Math.max(0, seenBefore - own);
   const recognised = seenElsewhere > 0 || state['recognised'] === picture.first;
   return {
@@ -167,8 +170,8 @@ function compared(
     readout: readoutOf(picture, seenElsewhere, own + 1),
     facts: recognised ? [identifier(picture.first)] : [],
     state: {
-      fingerprint: picture.first,
-      sightings: String(own + 1),
+      ...state,
+      [count]: String(own + 1),
       ...(recognised ? { recognised: picture.first } : {}),
     },
     offers: 'recognise',
@@ -237,12 +240,26 @@ function readoutOf(
 }
 
 function ownSightings(fingerprint: string, state: TechniqueState): number {
-  const sent = Number(state['sightings']);
-  return state['fingerprint'] === fingerprint &&
-    Number.isInteger(sent) &&
-    sent > 0
-    ? sent
-    : 0;
+  return Object.entries(state)
+    .filter(([count]) => count.startsWith(`${fingerprint}@`))
+    .reduce((sum, [, sightings]) => sum + sightingsIn(sightings), 0);
+}
+
+function sightingsIn(value: string | undefined): number {
+  const sightings = Number(value);
+  return Number.isInteger(sightings) && sightings > 0 ? sightings : 0;
+}
+
+function isAnswer(value: unknown): value is Answer {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const { seenBefore, since } = value as Record<string, unknown>;
+  return (
+    typeof seenBefore === 'number' &&
+    seenBefore >= 0 &&
+    typeof since === 'number'
+  );
 }
 
 function identifier(fingerprint: string): DossierFact {

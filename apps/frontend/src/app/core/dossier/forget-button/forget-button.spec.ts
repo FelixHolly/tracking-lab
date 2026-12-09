@@ -73,6 +73,16 @@ describe('ForgetButton', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it('is shown when an earlier tab left only a cookie', async () => {
+    document.cookie = 'respawn_id=x; Path=/';
+    try {
+      const host = await render(async () => undefined);
+      expect(host.querySelector('button')).not.toBeNull();
+    } finally {
+      document.cookie = 'respawn_id=; Path=/; Max-Age=0';
+    }
+  });
+
   it('is shown when an earlier tab left something in the browser', async () => {
     localStorage.setItem('first-party-storage', '{"id":"x"}');
     try {

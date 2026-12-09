@@ -26,6 +26,10 @@ export const COOKIE_RESPAWNING_CONTENT_EN = {
       explanation:
         'If the cookie were all this site had, you would now look like a new visitor. Visit again.',
     },
+    'nothing-left': {
+      headline: 'The cookie is gone, and no copy of the number is left.',
+      explanation: 'The next visit starts with a new number.',
+    },
     respawned: {
       headline: 'The cookie is back, with the same number.',
       explanation:
@@ -72,7 +76,7 @@ export const COOKIE_RESPAWNING_CONTENT_EN = {
     },
     {
       statement:
-        "In 2020 Safari began to delete everything a site's scripts have stored, not only cookies, after seven days of use without a visit to that site. Its developers gave as the reason that scripts had moved from cookies to other storage.",
+        "In 2020 Safari began to delete everything a site's scripts have stored, not only cookies, after seven days of use in which you did not interact with that site. Its developers gave as the reason that scripts had moved from cookies to other storage.",
       sourceIds: ['webkit-storage-cap'],
     },
   ],
@@ -90,7 +94,7 @@ export const COOKIE_RESPAWNING_CONTENT_EN = {
     },
   },
   labels: {
-    tab: 'Cookie jar',
+    tab: 'Cookies of this site',
     now: 'Now',
     'on-arrival': 'When you arrived',
     'before-deletion': 'Before deletion',

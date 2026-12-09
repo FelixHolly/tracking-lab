@@ -4,11 +4,11 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
   technicalName: 'Canvas fingerprinting',
   intro: [
     'A web page can ask your browser to draw a picture and then look at the result.',
-    'Devices draw a little differently, so the picture can recognise yours without anything being stored on it.',
+    'Devices draw a little differently, so the picture can give yours away without anything being stored on it.',
   ],
   disclosure: [
     'Your browser draws a small picture that you do not see. This page reads it back and turns it into a short code.',
-    'Nothing is stored in your browser, and nothing is sent until you press the second button.',
+    'The experiment stores nothing in your browser, and nothing is sent until you press the second button.',
     'The second button sends the code to our server, which remembers a hash of it and counts how often it has seen it.',
   ],
   outcomes: {
@@ -46,7 +46,7 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
     'The script gives your browser a short list of drawing instructions: two lines of text in two typefaces, one emoji, a rectangle and three overlapping circles. The drawing happens on a surface that is never put on the page, so you see nothing.',
     'Then the script reads the finished picture back, dot by dot. Which exact shade each dot gets depends on your graphics hardware and its driver, on the fonts installed, on how your system draws emoji and on how it smooths the edges of letters. The instructions are the same for everyone; the result is not.',
     'The script turns all the dots into a code of 64 characters. Two pictures that differ in a single dot give two completely different codes. That code is the fingerprint.',
-    'Nothing is written to your browser at any point. There is no cookie to delete and no storage to clear. The site only has to ask your browser to draw again.',
+    'The technique writes nothing to your browser. There is no cookie to delete and no storage to clear. The site only has to ask your browser to draw again.',
     'The picture alone often does not single out one person: two phones of the same model with the same software draw the same picture. Trackers therefore combine it with many other signals, such as the screen size, the time zone and the list of fonts.',
     'Our server keeps a hash of the code and a count for at most 60 minutes. When you forget everything, it takes off the sightings this tab sent.',
   ],
@@ -85,7 +85,6 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
   protection: [
     'You cannot delete a fingerprint, because it is not stored on your device. What helps is a browser that makes the picture useless.',
     'Some browsers change the picture slightly and differently for each site and each session. Within one visit it stays the same, which is why this page can only show the difference when you ask again from a new private window.',
-    'Other browsers aim for the opposite: they make every user of the browser draw the same picture, so that it says nothing about any one of them.',
     'Blocking the scripts of known trackers also helps, because a script that does not run cannot ask for a drawing.',
   ],
   again: 'Draw again',

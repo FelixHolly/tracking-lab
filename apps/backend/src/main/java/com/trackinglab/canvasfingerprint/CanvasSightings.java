@@ -1,3 +1,5 @@
 package com.trackinglab.canvasfingerprint;
 
-record CanvasSightings(int count) {}
+import java.time.Instant;
+
+record CanvasSightings(int count, Instant since) {}

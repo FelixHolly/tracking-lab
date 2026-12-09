@@ -25,7 +25,11 @@ export const COOKIE_RESPAWNING_CONTENT_DE = {
     'cookie-deleted': {
       headline: 'Das Cookie ist weg. Die Kopien nicht.',
       explanation:
-        'Wäre das Cookie alles, was diese Website hat, sähest du jetzt wie ein neuer Besucher aus. Komm noch einmal vorbei.',
+        'Wäre das Cookie alles, was diese Website hat, würdest du jetzt wie ein neuer Besucher aussehen. Komm noch einmal vorbei.',
+    },
+    'nothing-left': {
+      headline: 'Das Cookie ist weg, und es gibt keine Kopie der Zahl mehr.',
+      explanation: 'Der nächste Besuch beginnt mit einer neuen Zahl.',
     },
     respawned: {
       headline: 'Das Cookie ist wieder da, mit derselben Zahl.',
@@ -73,7 +77,7 @@ export const COOKIE_RESPAWNING_CONTENT_DE = {
     },
     {
       statement:
-        'Seit 2020 löscht Safari alles, was die Skripte einer Website gespeichert haben, nicht nur Cookies, nach sieben Tagen Nutzung ohne Besuch dieser Website. Als Grund nannten die Entwickler, dass Skripte von Cookies auf andere Speicher ausgewichen waren.',
+        '2020 begann Safari, alles zu löschen, was die Skripte einer Website gespeichert haben, nicht nur Cookies, und zwar nach sieben Tagen Nutzung, in denen du mit dieser Website nichts gemacht hast. Als Grund nannten die Entwickler, dass Skripte von Cookies auf andere Speicher ausgewichen waren.',
       sourceIds: ['webkit-storage-cap'],
     },
   ],
@@ -91,7 +95,7 @@ export const COOKIE_RESPAWNING_CONTENT_DE = {
     },
   },
   labels: {
-    tab: 'Cookie-Dose',
+    tab: 'Cookies dieser Website',
     now: 'Jetzt',
     'on-arrival': 'Bei deiner Ankunft',
     'before-deletion': 'Vor dem Löschen',

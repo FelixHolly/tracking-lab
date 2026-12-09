@@ -4,11 +4,11 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
   technicalName: 'Canvas-Fingerprinting',
   intro: [
     'Eine Webseite kann deinen Browser bitten, ein Bild zu zeichnen, und sich dann das Ergebnis ansehen.',
-    'Geräte zeichnen ein wenig unterschiedlich, deshalb kann das Bild deins wiedererkennen, ohne dass etwas darauf gespeichert wird.',
+    'Geräte zeichnen ein wenig unterschiedlich, deshalb kann das Bild deins verraten, ohne dass etwas darauf gespeichert wird.',
   ],
   disclosure: [
     'Dein Browser zeichnet ein kleines Bild, das du nicht siehst. Die Seite liest es aus und macht daraus einen kurzen Code.',
-    'In deinem Browser wird nichts gespeichert, und gesendet wird erst etwas, wenn du den zweiten Knopf drückst.',
+    'Der Versuch speichert nichts in deinem Browser, und gesendet wird erst etwas, wenn du den zweiten Knopf drückst.',
     'Der zweite Knopf schickt den Code an unseren Server. Der merkt sich einen Hash davon und zählt, wie oft er ihn gesehen hat.',
   ],
   outcomes: {
@@ -47,7 +47,7 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
     'Das Skript gibt deinem Browser eine kurze Liste von Zeichenbefehlen: zwei Zeilen Text in zwei Schriften, ein Emoji, ein Rechteck und drei sich überlappende Kreise. Gezeichnet wird auf einer Fläche, die nie auf die Seite kommt. Du siehst also nichts.',
     'Dann liest das Skript das fertige Bild Punkt für Punkt aus. Welchen Farbton jeder Punkt genau bekommt, hängt von deiner Grafikhardware und ihrem Treiber ab, von den installierten Schriften, davon, wie dein System Emojis zeichnet, und davon, wie es die Kanten von Buchstaben glättet. Die Befehle sind für alle gleich, das Ergebnis nicht.',
     'Aus allen Punkten macht das Skript einen Code aus 64 Zeichen. Zwei Bilder, die sich in einem einzigen Punkt unterscheiden, ergeben zwei völlig verschiedene Codes. Dieser Code ist der Fingerabdruck.',
-    'Zu keinem Zeitpunkt wird etwas in deinen Browser geschrieben. Es gibt kein Cookie zu löschen und keinen Speicher zu leeren. Die Website muss deinen Browser nur noch einmal zeichnen lassen.',
+    'Die Technik schreibt nichts in deinen Browser. Es gibt kein Cookie zu löschen und keinen Speicher zu leeren. Die Website muss deinen Browser nur noch einmal zeichnen lassen.',
     'Das Bild allein hebt oft keine einzelne Person heraus: Zwei Telefone desselben Modells mit derselben Software zeichnen dasselbe Bild. Tracker verbinden es deshalb mit vielen weiteren Merkmalen, etwa der Bildschirmgröße, der Zeitzone und der Liste der Schriften.',
     'Unser Server behält einen Hash des Codes und einen Zähler für höchstens 60 Minuten. Wenn du alles vergessen lässt, zieht er die Sichtungen ab, die dieser Tab gesendet hat.',
   ],
@@ -86,7 +86,6 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
   protection: [
     'Einen Fingerabdruck kannst du nicht löschen, denn er liegt nicht auf deinem Gerät. Was hilft, ist ein Browser, der das Bild unbrauchbar macht.',
     'Manche Browser verändern das Bild leicht, und zwar für jede Website und jede Sitzung anders. Innerhalb eines Besuchs bleibt es gleich. Deshalb kann diese Seite den Unterschied nur zeigen, wenn du aus einem neuen privaten Fenster noch einmal fragst.',
-    'Andere Browser gehen den umgekehrten Weg: Sie lassen alle, die den Browser nutzen, dasselbe Bild zeichnen, sodass es über niemanden etwas aussagt.',
     'Auch das Blockieren der Skripte bekannter Tracker hilft, denn ein Skript, das nicht läuft, kann keine Zeichnung verlangen.',
   ],
   again: 'Noch einmal zeichnen',

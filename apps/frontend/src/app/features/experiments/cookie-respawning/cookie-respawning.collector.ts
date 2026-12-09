@@ -8,7 +8,7 @@ import {
 export const COOKIE = 'respawn_id';
 export const COPIES = 'cookie-respawning';
 const LIFETIME_MS = 60 * 60 * 1000;
-const PATIENCE_MS = 2000;
+const PATIENCE_MS = 1000;
 const NUMBER = /^[A-Za-z0-9_-]{22}$/;
 
 export type CopyStore = 'storage' | 'database';
@@ -51,11 +51,13 @@ async function visit(state: TechniqueState): Promise<Result> {
       await writeCopies(copy);
     }
     const number = copy ?? remembered(state, onArrival);
-    return shown('still-there', number, state, {
+    const still = shown('still-there', number, state, {
       jar: [{ moment: 'now', cookie: line(onArrival) }],
       copies: await storesWithACopy(),
       restoredFrom: null,
     });
+    // Without a copy, deleting the cookie would show nothing coming back.
+    return copy ? still : { ...still, offers: undefined };
   }
 
   const copy = inStorage ?? inDatabase;
@@ -141,6 +143,14 @@ async function deleteCookie(state: TechniqueState): Promise<Result> {
     copies: await storesWithACopy(),
     restoredFrom: null,
   };
+  if (readout.copies.length === 0) {
+    return {
+      outcome: { kind: 'inconclusive', reason: 'nothing-left' },
+      readout,
+      facts: [],
+      state: {},
+    };
+  }
   const id = before ?? state['id'];
   return id
     ? shown('cookie-deleted', remembered(state, id), state, readout)
@@ -159,7 +169,6 @@ function readCookie(): string | null {
   return entry ? entry.slice(COOKIE.length + 1) : null;
 }
 
-// A cookie brought back gets only the time that is left of its first hour.
 function writeCookie(id: string, seconds: number): void {
   document.cookie = `${COOKIE}=${id}; Path=/; Max-Age=${seconds}; Secure; SameSite=Strict`;
 }
@@ -222,12 +231,12 @@ async function storesWithACopy(): Promise<CopyStore[]> {
 // An open connection would block deleting the database, so every caller closes it again.
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    const request = indexedDB.open(COPIES, 1);
     let waiting = true;
     const timer = setTimeout(() => {
       waiting = false;
       reject(new Error('the database did not answer'));
     }, PATIENCE_MS);
-    const request = indexedDB.open(COPIES, 1);
     request.onupgradeneeded = () => request.result.createObjectStore('kept');
     request.onerror = () => {
       clearTimeout(timer);
@@ -235,10 +244,13 @@ function openDatabase(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => {
       clearTimeout(timer);
+      const database = request.result;
+      // Another tab that wants to delete the database must not have to wait for this one.
+      database.onversionchange = () => database.close();
       if (waiting) {
-        resolve(request.result);
+        resolve(database);
       } else {
-        request.result.close();
+        database.close();
       }
     };
   });
@@ -266,9 +278,10 @@ function valid(value: unknown): Copy | null {
     return null;
   }
   const age = Date.now() - Date.parse(storedAt);
-  return age >= 0 && age < LIFETIME_MS ? { id, storedAt } : null;
+  return age >= 0 && age <= LIFETIME_MS - 1000 ? { id, storedAt } : null;
 }
 
+// A cookie brought back gets only the time that is left of its first hour.
 function secondsLeft(copy: Copy): number {
   const ends = Date.parse(copy.storedAt) + LIFETIME_MS;
   return Math.max(0, Math.floor((ends - Date.now()) / 1000));

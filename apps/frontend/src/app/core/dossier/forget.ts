@@ -20,7 +20,7 @@ export class ForgetService {
   private readonly dossier = inject(DossierStore);
   private readonly cleanups = inject(TECHNIQUE_CLEANUPS);
 
-  /** Resolves to the techniques whose server records could not be confirmed as deleted. */
+  /** Resolves to the techniques whose records, on the server or in the browser, could not be confirmed as deleted. */
   async forgetEverything(): Promise<readonly TechniqueId[]> {
     const known = [
       ...this.dossier.entries(),

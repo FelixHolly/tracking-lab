@@ -101,6 +101,7 @@ describe('CookieRespawningReadout', () => {
         'stored',
         'still-there',
         'cookie-deleted',
+        'nothing-left',
         'respawned',
         'every-copy-gone',
         'no-copies-kept',

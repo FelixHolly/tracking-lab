@@ -100,6 +100,13 @@ describe('ExperimentPage', () => {
     expect(onward?.getAttribute('href')).toBe('/en/dossier');
   });
 
+  it('omits the link when the next step is not built yet', async () => {
+    await withoutExperiment('canvas-fingerprint', async () => {
+      const page = await open('/en/lab/cookie-respawning');
+      expect(page.querySelector('a.onward')).toBeNull();
+    });
+  });
+
   it('links to the next available step', async () => {
     const page = await open('/en/lab/etag');
     const next = page.querySelector('a.onward');

@@ -8,6 +8,8 @@ const IMAGE = 'data:image/png;base64,AAAA';
 const PIXELS = [10, 20, 30, 255, 40, 50, 60, 255];
 const OTHER_PIXELS = [11, 20, 30, 255, 40, 50, 60, 255];
 const EMPTY = [0, 0, 0, 0, 0, 0, 0, 0];
+const SINCE = 1796810400000;
+const LATER = SINCE + 61 * 60_000;
 
 async function hashOf(pixels: readonly number[]): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -62,10 +64,16 @@ function press(
   };
 }
 
-const seen = (seenBefore: number): ScriptedReply => ({
+const seen = (seenBefore: number, since = SINCE): ScriptedReply => ({
   status: 200,
-  body: { seenBefore },
+  body: { seenBefore, since },
 });
+
+const sent = (
+  fingerprint: string,
+  sightings: number,
+  since = SINCE,
+): TechniqueState => ({ [`${fingerprint}@${since}`]: String(sightings) });
 
 describe('collectCanvasFingerprint', () => {
   let fingerprint: string;
@@ -127,28 +135,20 @@ describe('collectCanvasFingerprint', () => {
     expect(outcome).toEqual({ kind: 'inconclusive', reason: 'only-this-tab' });
     expect(readout).toMatchObject({ seenElsewhere: 0, seenFromThisTab: 1 });
     expect(facts).toEqual([]);
-    expect(state).toEqual({ fingerprint, sightings: '1' });
+    expect(state).toEqual(sent(fingerprint, 1));
     expect(offers).toBe('recognise');
   });
 
   it("this tab's own sightings never count", async () => {
-    const { result } = press(
-      [seen(2)],
-      { fingerprint, sightings: '2' },
-      'recognise',
-    );
+    const { result } = press([seen(2)], sent(fingerprint, 2), 'recognise');
     const { outcome, readout, state } = await result;
     expect(outcome.reason).toBe('only-this-tab');
     expect(readout).toMatchObject({ seenElsewhere: 0, seenFromThisTab: 3 });
-    expect(state).toEqual({ fingerprint, sightings: '3' });
+    expect(state).toEqual(sent(fingerprint, 3));
   });
 
   it('a sighting from elsewhere is a recognition', async () => {
-    const { result } = press(
-      [seen(3)],
-      { fingerprint, sightings: '1' },
-      'recognise',
-    );
+    const { result } = press([seen(3)], sent(fingerprint, 1), 'recognise');
     const { outcome, readout, facts, state, offers } = await result;
     expect(outcome).toEqual({ kind: 'exposed', reason: 'recognised' });
     expect(readout).toMatchObject({ seenElsewhere: 2, seenFromThisTab: 2 });
@@ -159,27 +159,19 @@ describe('collectCanvasFingerprint', () => {
         value: `${fingerprint.slice(0, 8)}...`,
       },
     ]);
-    expect(state).toEqual({
-      fingerprint,
-      sightings: '2',
-      recognised: fingerprint,
-    });
+    expect(state).toEqual({ ...sent(fingerprint, 2), recognised: fingerprint });
     expect(offers).toBe('recognise');
   });
 
   it('a count that shrank on the server is not negative', async () => {
-    const { result } = press(
-      [seen(1)],
-      { fingerprint, sightings: '5' },
-      'recognise',
-    );
+    const { result } = press([seen(1)], sent(fingerprint, 5), 'recognise');
     const { outcome, readout } = await result;
     expect(outcome.reason).toBe('only-this-tab');
     expect(readout?.seenElsewhere).toBe(0);
   });
 
   it('once recognised, drawing and asking again keep the proof', async () => {
-    const proven = { fingerprint, sightings: '2', recognised: fingerprint };
+    const proven = { ...sent(fingerprint, 2), recognised: fingerprint };
     const drawn = await press([], proven).result;
     expect(drawn.outcome).toEqual({ kind: 'exposed', reason: 'drawn' });
     expect(drawn.facts.map((fact) => fact.key)).toEqual(['canvas-picture']);
@@ -189,12 +181,15 @@ describe('collectCanvasFingerprint', () => {
     browserReturns(PIXELS);
     const asked = await press([seen(2)], proven, 'recognise').result;
     expect(asked.outcome).toEqual({ kind: 'exposed', reason: 'only-this-tab' });
-    expect(asked.state).toEqual({ ...proven, sightings: '3' });
+    expect(asked.state).toEqual({
+      ...sent(fingerprint, 3),
+      recognised: fingerprint,
+    });
   });
 
   it('another picture than last time starts at zero and inherits no proof', async () => {
     const other = await hashOf(OTHER_PIXELS);
-    const earlier = { fingerprint: other, sightings: '4', recognised: other };
+    const earlier = { ...sent(other, 4), recognised: other };
     const drawn = await press([], earlier).result;
     expect(drawn.outcome.kind).toBe('inconclusive');
     expect(drawn.readout?.seenFromThisTab).toBe(0);
@@ -206,14 +201,30 @@ describe('collectCanvasFingerprint', () => {
       kind: 'inconclusive',
       reason: 'only-this-tab',
     });
-    expect(asked.state).toEqual({ fingerprint, sightings: '1' });
+    expect(asked.state).toEqual({ ...earlier, ...sent(fingerprint, 1) });
+  });
+
+  it("a count that began anew is not reduced by this tab's older sightings", async () => {
+    const { result } = press(
+      [seen(1, LATER)],
+      sent(fingerprint, 1),
+      'recognise',
+    );
+    const { outcome, readout, state } = await result;
+    expect(outcome).toEqual({ kind: 'exposed', reason: 'recognised' });
+    expect(readout).toMatchObject({ seenElsewhere: 1, seenFromThisTab: 1 });
+    expect(state).toEqual({
+      ...sent(fingerprint, 1),
+      ...sent(fingerprint, 1, LATER),
+      recognised: fingerprint,
+    });
   });
 
   it.each([null, 'recognise'])(
     'two different reads are protected and nothing is offered or sent (action %s)',
     async (action) => {
       browserReturns(PIXELS, OTHER_PIXELS);
-      const given = { fingerprint, sightings: '1' };
+      const given = sent(fingerprint, 1);
       const { result, calls } = press([], given, action);
       const { outcome, readout, facts, state, offers } = await result;
       expect(calls).toEqual([]);
@@ -265,10 +276,9 @@ describe('collectCanvasFingerprint', () => {
         throw new DOMException('refused', 'SecurityError');
       },
     );
-    const { outcome, state } = await press([], { fingerprint, sightings: '1' })
-      .result;
+    const { outcome, state } = await press([], sent(fingerprint, 1)).result;
     expect(outcome).toEqual({ kind: 'protected', reason: 'read-blocked' });
-    expect(state).toEqual({ fingerprint, sightings: '1' });
+    expect(state).toEqual(sent(fingerprint, 1));
   });
 
   it('a refused data address still gives the fingerprint', async () => {
@@ -287,10 +297,17 @@ describe('collectCanvasFingerprint', () => {
     ['status 400', { status: 400 }],
     ['status 429', { status: 429 }],
     ['status 500', { status: 500 }],
-    ['a malformed answer', { status: 200, body: { seenBefore: 'often' } }],
-    ['a negative count', { status: 200, body: { seenBefore: -1 } }],
+    [
+      'a malformed answer',
+      { status: 200, body: { seenBefore: 'often', since: SINCE } },
+    ],
+    [
+      'a negative count',
+      { status: 200, body: { seenBefore: -1, since: SINCE } },
+    ],
+    ['an answer without a start', { status: 200, body: { seenBefore: 1 } }],
   ])('fails on %s and keeps the state', async (_name, reply) => {
-    const given = { fingerprint, sightings: '1' };
+    const given = sent(fingerprint, 1);
     const { outcome, readout, state, offers } = await press(
       [reply],
       given,

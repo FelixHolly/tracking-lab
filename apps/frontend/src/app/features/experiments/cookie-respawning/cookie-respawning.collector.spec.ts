@@ -287,10 +287,45 @@ describe('collectCookieRespawning', () => {
     const first = await press();
     localStorage.clear();
     globalThis.indexedDB = new IDBFactory();
-    const { outcome, readout } = await press(first.state);
+    const { outcome, readout, offers } = await press(first.state);
     expect(outcome.reason).toBe('still-there');
     expect(readout?.copies).toEqual([]);
     expect(inStorage()).toBeNull();
+    expect(offers).toBeUndefined();
+  });
+
+  it('deleting the cookie when no copy is left says so', async () => {
+    const first = await press();
+    localStorage.clear();
+    globalThis.indexedDB = new IDBFactory();
+    const { outcome, readout, facts, state, offers } = await press(
+      { ...first.state, proven: 'true' },
+      'delete-cookie',
+    );
+    expect(outcome).toEqual({ kind: 'inconclusive', reason: 'nothing-left' });
+    expect(readout).toEqual({
+      jar: [
+        {
+          moment: 'before-deletion',
+          cookie: `respawn_id=${first.state['id']}`,
+        },
+        { moment: 'after-deletion', cookie: null },
+      ],
+      copies: [],
+      restoredFrom: null,
+    });
+    expect(facts).toEqual([]);
+    expect(state).toEqual({});
+    expect(offers).toBeUndefined();
+  });
+
+  it('a copy in its last second no longer counts', async () => {
+    const first = await press();
+    emptyJar();
+    vi.setSystemTime(new Date(START.getTime() + 60 * MINUTE - 500));
+    const { outcome, state } = await press(first.state);
+    expect(outcome.reason).toBe('stored');
+    expect(state['id']).not.toBe(first.state['id']);
   });
 
   it('refused storage leaves the database copy', async () => {
@@ -317,7 +352,7 @@ describe('collectCookieRespawning', () => {
       () => ({}) as IDBOpenDBRequest,
     );
     const pending = press();
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(3_100);
     const { outcome, readout } = await pending;
     expect(outcome.reason).toBe('stored');
     expect(readout?.copies).toEqual(['storage']);
@@ -401,7 +436,7 @@ describe('collectCookieRespawning', () => {
 
   it('deleting without a cookie changes nothing', async () => {
     const { outcome, readout, state } = await press({}, 'delete-cookie');
-    expect(outcome).toEqual({ kind: 'inconclusive', reason: 'cookie-deleted' });
+    expect(outcome).toEqual({ kind: 'inconclusive', reason: 'nothing-left' });
     expect(readout?.jar).toEqual([
       { moment: 'before-deletion', cookie: null },
       { moment: 'after-deletion', cookie: null },

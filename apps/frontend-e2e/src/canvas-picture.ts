@@ -39,7 +39,6 @@ export async function draw(page: Page): Promise<void> {
   await expect(page.locator('.headline')).toHaveText(DRAWN);
 }
 
-/** Presses the second button and waits until this tab's count shows the new sighting. */
 export async function ask(page: Page, sentFromThisTab: number): Promise<void> {
   await page.getByRole('button', { name: 'Can I be recognised?' }).click();
   await expect(row(page, 'Sent from this tab')).toHaveText(
