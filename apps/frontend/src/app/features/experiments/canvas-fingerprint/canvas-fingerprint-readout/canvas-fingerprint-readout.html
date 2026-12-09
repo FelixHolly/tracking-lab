@@ -1,0 +1,17 @@
+<p class="headline">{{ headline() }}</p>
+<p>{{ explanation() }}</p>
+
+@if (image(); as image) {
+<img [src]="image" [alt]="labels()['imageAlt']" width="280" height="80" />
+} @if (rows().length > 0) {
+<div class="folder" [attr.data-tab]="labels()['tab']">
+  <dl>
+    @for (row of rows(); track row.label) {
+    <div class="fact">
+      <dt>{{ row.label }}</dt>
+      <dd>{{ row.value }}</dd>
+    </div>
+    }
+  </dl>
+</div>
+}

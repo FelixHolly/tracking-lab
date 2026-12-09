@@ -1,7 +1,11 @@
 import { LOCALES } from '../../core/i18n/locale';
-import { isTechniqueId } from '../../core/techniques/technique-id';
+import {
+  TECHNIQUE_IDS,
+  isTechniqueId,
+} from '../../core/techniques/technique-id';
 import { EXPERIMENTS, findExperiment } from './experiment-registry';
 import { ExperimentContent, RegistryEntry } from './experiment.model';
+import { withoutExperiment } from './testing/without-experiment';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -18,12 +22,18 @@ const strings = (value: unknown): string[] =>
       : [];
 
 describe('experiment registry', () => {
-  it('finds entries by id', () => {
+  it('finds entries by id', async () => {
     for (const [id, entry] of entries) {
       expect(isTechniqueId(id)).toBe(true);
       expect(findExperiment(entry.definition.id)).toBe(entry);
     }
-    expect(findExperiment('canvas-fingerprint')).toBeUndefined();
+    await withoutExperiment('canvas-fingerprint', async () => {
+      expect(findExperiment('canvas-fingerprint')).toBeUndefined();
+    });
+  });
+
+  it('holds all eight steps of the path', () => {
+    expect(entries.map(([id]) => id).sort()).toEqual([...TECHNIQUE_IDS].sort());
   });
 
   it.each(entries)('%s: the definition id matches its key', (id, entry) => {

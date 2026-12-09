@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appRoutes } from '../../../app.routes';
+import { withoutExperiment } from '../testing/without-experiment';
 
 describe('LabPage', () => {
   beforeEach(() => sessionStorage.clear());
@@ -41,15 +42,35 @@ describe('LabPage', () => {
     expect(starts).toEqual(['1', '3', '6']);
   });
 
-  it('links only the steps that exist', async () => {
+  it('links all eight steps', async () => {
     const page = await open('/en/lab');
-    const steps = page.querySelectorAll('ol > li');
-    expect(steps[5].querySelector('a')?.getAttribute('href')).toBe(
-      '/en/lab/etag',
+    const links = [...page.querySelectorAll('ol > li')].map((step) =>
+      step.querySelector('a')?.getAttribute('href'),
     );
-    expect(steps[7].querySelector('a')).toBeNull();
-    expect(steps[7].textContent).toContain('Nothing stored at all');
-    expect(steps[7].textContent).toContain('In preparation');
+    expect(links).toEqual([
+      '/en/lab/request-data',
+      '/en/lab/first-party-storage',
+      '/en/lab/tracking-pixel',
+      '/en/lab/third-party-cookie',
+      '/en/lab/link-decoration',
+      '/en/lab/etag',
+      '/en/lab/cookie-respawning',
+      '/en/lab/canvas-fingerprint',
+    ]);
+    expect(page.textContent).not.toContain('In preparation');
+  });
+
+  it('links only the steps that exist', async () => {
+    await withoutExperiment('canvas-fingerprint', async () => {
+      const page = await open('/en/lab');
+      const steps = page.querySelectorAll('ol > li');
+      expect(steps[5].querySelector('a')?.getAttribute('href')).toBe(
+        '/en/lab/etag',
+      );
+      expect(steps[7].querySelector('a')).toBeNull();
+      expect(steps[7].textContent).toContain('Nothing stored at all');
+      expect(steps[7].textContent).toContain('In preparation');
+    });
   });
 
   it('shows the outcome of steps already run', async () => {
@@ -73,10 +94,12 @@ describe('LabPage', () => {
   });
 
   it('renders in German', async () => {
-    const page = await open('/de/lab');
-    expect(texts(page, 'h2')[0]).toBe('Was jede Website sieht');
-    expect(page.querySelectorAll('ol > li')[7].textContent).toContain(
-      'In Vorbereitung',
-    );
+    await withoutExperiment('canvas-fingerprint', async () => {
+      const page = await open('/de/lab');
+      expect(texts(page, 'h2')[0]).toBe('Was jede Website sieht');
+      expect(page.querySelectorAll('ol > li')[7].textContent).toContain(
+        'In Vorbereitung',
+      );
+    });
   });
 });

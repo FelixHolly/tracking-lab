@@ -5,6 +5,7 @@ const PATHS = [
   '/lab',
   '/lab/etag',
   '/lab/cookie-respawning',
+  '/lab/canvas-fingerprint',
   '/lab/first-party-storage',
   '/lab/tracking-pixel',
   '/lab/third-party-cookie',

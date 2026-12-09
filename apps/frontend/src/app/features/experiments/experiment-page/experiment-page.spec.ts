@@ -3,6 +3,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appRoutes } from '../../../app.routes';
 import { ETAG_DEFINITION } from '../etag/etag.definition';
+import { withoutExperiment } from '../testing/without-experiment';
 
 describe('ExperimentPage', () => {
   let harness: RouterTestingHarness;
@@ -92,9 +93,11 @@ describe('ExperimentPage', () => {
     );
   });
 
-  it('omits the link after the last available step', async () => {
-    const page = await open('/en/lab/cookie-respawning');
-    expect(page.querySelector('a.onward')).toBeNull();
+  it('leads on to the dossier after the last step', async () => {
+    const page = await open('/en/lab/canvas-fingerprint');
+    const onward = page.querySelector('a.onward');
+    expect(onward?.textContent?.trim()).toBe('See your dossier');
+    expect(onward?.getAttribute('href')).toBe('/en/dossier');
   });
 
   it('links to the next available step', async () => {
@@ -123,8 +126,10 @@ describe('ExperimentPage', () => {
   });
 
   it('shows the not-found page for a technique that is not built yet', async () => {
-    const page = await open('/de/lab/canvas-fingerprint');
-    expect(page.textContent).toContain('Diese Seite gibt es nicht');
+    await withoutExperiment('canvas-fingerprint', async () => {
+      const page = await open('/de/lab/canvas-fingerprint');
+      expect(page.textContent).toContain('Diese Seite gibt es nicht');
+    });
   });
 
   it('hands the run in the address to the runner, which clears the address', async () => {

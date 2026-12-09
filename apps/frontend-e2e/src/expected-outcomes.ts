@@ -16,6 +16,7 @@ export const EXPECTED_OUTCOMES: Record<
     'third-party-cookie': 'exposed',
     'link-decoration': 'exposed',
     'cookie-respawning': 'exposed',
+    'canvas-fingerprint': 'exposed',
   },
   firefox: {
     etag: 'exposed',
@@ -24,6 +25,7 @@ export const EXPECTED_OUTCOMES: Record<
     'third-party-cookie': 'exposed',
     'link-decoration': 'exposed',
     'cookie-respawning': 'exposed',
+    'canvas-fingerprint': 'exposed',
   },
   webkit: {
     etag: 'protected',
@@ -32,6 +34,7 @@ export const EXPECTED_OUTCOMES: Record<
     'third-party-cookie': 'protected',
     'link-decoration': 'exposed',
     'cookie-respawning': 'exposed',
+    'canvas-fingerprint': 'exposed',
   },
 };
 

@@ -1,0 +1,18 @@
+// The picture is drawn for a light ground; on the dark scheme its text would vanish.
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-block: var(--space-4) 0;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.folder {
+  margin-block-start: calc(var(--space-5) + 2rem);
+}
+
+dd {
+  overflow-wrap: anywhere;
+}

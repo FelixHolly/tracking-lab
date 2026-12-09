@@ -87,5 +87,17 @@
       "language": "typescript",
       "path": "apps/frontend/src/app/features/experiments/cookie-respawning/cookie-respawning.collector.ts"
     }
+  ],
+  "canvas-fingerprint": [
+    {
+      "label": "browser",
+      "language": "typescript",
+      "path": "apps/frontend/src/app/features/experiments/canvas-fingerprint/canvas-fingerprint.collector.ts"
+    },
+    {
+      "label": "server",
+      "language": "java",
+      "path": "apps/backend/src/main/java/com/trackinglab/canvasfingerprint/CanvasFingerprintService.java"
+    }
   ]
 }

@@ -1,4 +1,5 @@
 import { TechniqueId } from '../../core/techniques/technique-id';
+import { CANVAS_FINGERPRINT_DEFINITION } from './canvas-fingerprint/canvas-fingerprint.definition';
 import { COOKIE_RESPAWNING_DEFINITION } from './cookie-respawning/cookie-respawning.definition';
 import { ETAG_DEFINITION } from './etag/etag.definition';
 import { RegistryEntry, ShownCode } from './experiment.model';
@@ -144,6 +145,27 @@ export const EXPERIMENTS: Partial<Record<TechniqueId, RegistryEntry>> = {
       ),
     shownCode: () =>
       import('../../../generated/shown-code/cookie-respawning.json').then(
+        (m) => m.default as ShownCode[],
+      ),
+  },
+  'canvas-fingerprint': {
+    definition: CANVAS_FINGERPRINT_DEFINITION,
+    content: {
+      en: () =>
+        import('./canvas-fingerprint/canvas-fingerprint.content.en').then(
+          (m) => m.CANVAS_FINGERPRINT_CONTENT_EN,
+        ),
+      de: () =>
+        import('./canvas-fingerprint/canvas-fingerprint.content.de').then(
+          (m) => m.CANVAS_FINGERPRINT_CONTENT_DE,
+        ),
+    },
+    load: () =>
+      import('./canvas-fingerprint/canvas-fingerprint.module').then(
+        (m) => m.CANVAS_FINGERPRINT_MODULE,
+      ),
+    shownCode: () =>
+      import('../../../generated/shown-code/canvas-fingerprint.json').then(
         (m) => m.default as ShownCode[],
       ),
   },
