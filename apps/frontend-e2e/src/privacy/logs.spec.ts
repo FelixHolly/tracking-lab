@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
+import { ask, draw, ownPicture, withPicture } from '../canvas-picture';
 import { HOSTS, expect, test } from '../fixtures';
 import { follow, startTrip } from '../trip';
 
@@ -16,8 +17,9 @@ const compose = (...args: string[]): string =>
 
 test.use({ userAgent: PROBE });
 
-test('no log line holds request data', async ({ page, request }) => {
+test('no log line holds request data', async ({ page, context, request }) => {
   test.setTimeout(180_000);
+  await withPicture(context, ownPicture());
 
   await page.goto('/en/');
   await page
@@ -77,6 +79,28 @@ test('no log line holds request data', async ({ page, request }) => {
     /.+/,
   );
 
+  await page.goto('/en/lab/cookie-respawning');
+  for (const [label, headline] of [
+    ['Run this on my browser', 'A number is now kept in 3 places'],
+    ['Delete the cookie', 'The cookie is gone.'],
+    ['Visit again', 'The cookie is back'],
+  ]) {
+    await page.getByRole('button', { name: label }).click();
+    await expect(page.locator('.headline')).toContainText(headline);
+  }
+  const respawned = (await context.cookies(HOSTS.lab)).find(
+    (cookie) => cookie.name === 'respawn_id',
+  )?.value;
+  expect(respawned).toMatch(/^[A-Za-z0-9_-]{22}$/);
+
+  const asked = page.waitForRequest((sent) => sent.method() === 'POST');
+  await draw(page);
+  await ask(page, 1);
+  const { fingerprint } = (await asked).postDataJSON() as {
+    fingerprint: string;
+  };
+  expect(fingerprint).toMatch(/^[0-9a-f]{64}$/);
+
   // Requests that servers like to quote in their error logs.
   const marker = randomBytes(9).toString('hex');
   const api = `${HOSTS.lab}/api/experiments`;
@@ -87,6 +111,10 @@ test('no log line holds request data', async ({ page, request }) => {
   await request.get(`${api}/etag/sightings?token=${marker}%zz`);
   await request.post(`${api}/request-data`, { data: marker });
   await request.get(`${HOSTS.tracker}/?ref={${marker}}`);
+  await request.post(`${api}/canvas-fingerprint/sightings`, { data: marker });
+  await request.delete(
+    `${api}/canvas-fingerprint/sightings?fingerprint=${fingerprint}&sightings=1`,
+  );
 
   // Requests the visitor gives up on while the answer is still on its way.
   await page.evaluate(async (path) => {
@@ -117,7 +145,7 @@ test('no log line holds request data', async ({ page, request }) => {
   expect(logs).not.toContain(token);
   expect(logs).not.toContain(marker);
   expect(logs).not.toContain('/api/experiments/');
-  for (const secret of [...tripRuns, linkNumber]) {
+  for (const secret of [...tripRuns, linkNumber, respawned, fingerprint]) {
     expect(logs).not.toContain(secret);
   }
   for (const trace of [
@@ -128,6 +156,8 @@ test('no log line holds request data', async ({ page, request }) => {
     'pixel.gif',
     'visitor=',
     'fbclid',
+    'respawn_id',
+    'fingerprint=',
   ]) {
     expect(logs, trace).not.toContain(trace);
   }

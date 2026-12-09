@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page } from '@playwright/test';
+import { ask, draw, ownPicture, withPicture } from './canvas-picture';
 import { HOSTS, expect, test } from './fixtures';
 import { PAGES } from './pages';
 import { follow, startTrip } from './trip';
@@ -116,6 +117,73 @@ test.describe('accessibility', () => {
             await expectNoViolations(page);
           });
         }
+      }
+
+      for (const [lang, presses] of [
+        ['en', ['Run this on my browser', 'Delete the cookie', 'Visit again']],
+        [
+          'de',
+          [
+            'In meinem Browser ausführen',
+            'Cookie löschen',
+            'Noch einmal vorbeikommen',
+          ],
+        ],
+      ] as const) {
+        test(`cookie respawning in ${lang} has no violations after any press`, async ({
+          page,
+        }) => {
+          await page.goto(`/${lang}/lab/cookie-respawning`);
+          const rows = page.locator('.fact');
+          for (const [index, label] of presses.entries()) {
+            await page.getByRole('button', { name: label }).click();
+            await expect(rows).toHaveCount(index + 2);
+            await expectNoViolations(page);
+          }
+        });
+      }
+
+      test('the canvas fingerprint has no violations after drawing and after asking', async ({
+        page,
+        context,
+      }) => {
+        await withPicture(context, ownPicture());
+        await draw(page);
+        await expectNoViolations(page);
+        await ask(page, 1);
+        await expectNoViolations(page);
+      });
+
+      test('the German canvas fingerprint has no violations after asking', async ({
+        page,
+        context,
+      }) => {
+        await withPicture(context, ownPicture());
+        await page.goto('/de/lab/canvas-fingerprint');
+        await page
+          .getByRole('button', { name: 'In meinem Browser ausführen' })
+          .click();
+        await page
+          .getByRole('button', { name: 'Bin ich wiederzuerkennen?' })
+          .click();
+        await expect(
+          page
+            .locator('.fact', { hasText: 'Aus diesem Tab gesendet' })
+            .locator('dd'),
+        ).toHaveText('1');
+        await expectNoViolations(page);
+      });
+
+      for (const technique of ['cookie-respawning', 'canvas-fingerprint']) {
+        test(`the open sections of ${technique} have no violations`, async ({
+          page,
+        }) => {
+          await page.goto(`/en/lab/${technique}`);
+          for (const summary of await page.locator('summary').all()) {
+            await summary.click();
+          }
+          await expectNoViolations(page);
+        });
       }
 
       for (const host of [HOSTS.news, HOSTS.shop, HOSTS.tracker]) {

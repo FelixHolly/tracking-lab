@@ -1,4 +1,5 @@
 import { Locator, Page } from '@playwright/test';
+import { ask, draw, ownPicture, row, withPicture } from './canvas-picture';
 import { expectedOutcome } from './expected-outcomes';
 import { HOSTS, expect, test } from './fixtures';
 import { follow, startTrip } from './trip';
@@ -158,4 +159,76 @@ test('forget everything leaves nothing in the browser and names the demo cookies
       `${HOSTS.lab}/api/experiments/first-party-storage/visits`,
     ]),
   ).toEqual([]);
+});
+
+test('after eight experiments the dossier is complete, and forgetting empties it everywhere', async ({
+  page,
+  context,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const picture = ownPicture();
+  await withPicture(context, picture);
+  const elsewhere = await browser.newContext({
+    baseURL,
+    ignoreHTTPSErrors: true,
+  });
+  await withPicture(elsewhere, picture);
+  const earlier = await elsewhere.newPage();
+  await draw(earlier);
+  await ask(earlier, 1);
+
+  await runBoth(page);
+  for (const technique of ['first-party-storage', 'tracking-pixel']) {
+    await page.goto(`/en/lab/${technique}`);
+    await page.getByRole('button', { name: 'Run this on my browser' }).click();
+    await expect(runner(page)).toHaveAttribute('data-outcome', /.+/);
+  }
+  for (const trip of ['third-party-cookie', 'link-decoration']) {
+    await startTrip(page, trip);
+    await follow(page, '#to-shop', trip);
+    await follow(page, '#to-lab', trip);
+    await expect(runner(page)).toHaveAttribute('data-outcome', /.+/);
+  }
+  await page.goto('/en/lab/cookie-respawning');
+  for (const [label, headline] of [
+    ['Run this on my browser', 'A number is now kept in 3 places'],
+    ['Delete the cookie', 'The cookie is gone.'],
+    ['Visit again', 'The cookie is back'],
+  ]) {
+    await page.getByRole('button', { name: label }).click();
+    await expect(page.locator('.headline')).toContainText(headline);
+  }
+  await draw(page);
+  await ask(page, 1);
+  await expect(runner(page)).toHaveAttribute('data-outcome', 'exposed');
+
+  await page.getByRole('link', { name: 'See your dossier' }).click();
+  await expect(page.locator('.lead')).toContainText('after 8 of 8 experiments');
+  const folder = page.locator('.folder');
+  await expect(folder).toContainText('Number that came back after deletion');
+  await expect(folder).toContainText('Canvas picture');
+  await expect(folder.getByRole('link', { name: 'From step 7' })).toBeVisible();
+  await folder.getByRole('link', { name: 'From step 8' }).click();
+  await expect(page).toHaveURL(/\/en\/lab\/canvas-fingerprint$/);
+
+  await page.getByRole('button', { name: 'Forget everything now' }).click();
+  await expect(page.getByText('Everything is forgotten.')).toBeVisible();
+  expect(await context.cookies(HOSTS.lab)).toEqual([]);
+  expect(
+    await page.evaluate(async () => ({
+      stored: localStorage.length + sessionStorage.length,
+      databases: (await indexedDB.databases()).map(({ name }) => name),
+    })),
+  ).toEqual({ stored: 0, databases: [] });
+
+  // Of the two sightings, only the other window's is left on the server.
+  const later = await elsewhere.newPage();
+  await draw(later);
+  await ask(later, 1);
+  await expect(row(later, 'Seen from elsewhere in the last hour')).toHaveText(
+    '1',
+  );
+  await elsewhere.close();
 });
