@@ -2,6 +2,7 @@ export interface RecordedCall {
   url: string;
   method: string;
   cache: RequestCache | undefined;
+  body?: string;
 }
 
 export type ScriptedReply = { status: number; body?: unknown } | Error;
@@ -24,6 +25,7 @@ export function scriptedFetch(
       url: String(input),
       method: init?.method ?? 'GET',
       cache: init?.cache,
+      ...(typeof init?.body === 'string' ? { body: init.body } : {}),
     });
     if (init?.signal?.aborted) {
       throw new DOMException('aborted', 'AbortError');
