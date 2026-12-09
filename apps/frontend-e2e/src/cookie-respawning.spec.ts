@@ -208,6 +208,25 @@ test.describe('the cookie respawning experiment', () => {
   });
 });
 
+test('a tab that never ran the experiment can forget what an earlier tab left', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/en/lab/cookie-respawning');
+  await press(page, 'Run this on my browser', STORED);
+  const later = await context.newPage();
+  await later.goto('/en/lab');
+  await later.getByRole('button', { name: 'Forget everything now' }).click();
+  await expect(later.getByText('Everything is forgotten.')).toBeVisible();
+  expect(await context.cookies(Object.values(HOSTS))).toEqual([]);
+  expect(
+    await later.evaluate(async () => ({
+      stored: localStorage.length,
+      databases: (await indexedDB.databases()).map(({ name }) => name),
+    })),
+  ).toEqual({ stored: 0, databases: [] });
+});
+
 test('the cookie respawning experiment works in German', async ({ page }) => {
   await page.goto('/de/lab/cookie-respawning');
   await press(

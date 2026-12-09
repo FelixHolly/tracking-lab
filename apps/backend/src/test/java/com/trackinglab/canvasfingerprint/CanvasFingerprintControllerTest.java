@@ -53,11 +53,23 @@ class CanvasFingerprintControllerTest {
                 "{\"fingerprint\":null}",
                 "{\"fingerprint\":42}",
                 "{}",
+                "null",
+                "[]",
                 "{",
                 ""
             })
     void rejectsABodyWithoutAFingerprint(String body) throws Exception {
         ask(body, "lab.localhost").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void refusesABodyThatIsNotDeclaredAsJson() throws Exception {
+        mvc.perform(post(SIGHTINGS)
+                        .header("Host", "lab.localhost")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("{\"fingerprint\":\"" + PICTURE + "\"}"))
+                .andExpect(status().isUnsupportedMediaType());
+        ask(PICTURE).andExpect(content().json("{\"seenBefore\":0}", true));
     }
 
     @Test
