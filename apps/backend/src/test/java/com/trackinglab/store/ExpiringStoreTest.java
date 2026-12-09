@@ -95,6 +95,15 @@ class ExpiringStoreTest {
     }
 
     @Test
+    void aChangeToNothingRemovesTheRecord() {
+        ExpiringStore<Visit> store = store(10);
+        create(store, key);
+        assertThat(store.update(key, visit -> null)).isEmpty();
+        assertThat(store.find(key)).isEmpty();
+        assertThat(store.size()).isZero();
+    }
+
+    @Test
     void takeReturnsTheRecordAndRemovesIt() {
         ExpiringStore<Visit> store = store(10);
         create(store, key);

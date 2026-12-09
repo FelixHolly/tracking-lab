@@ -21,6 +21,7 @@ public final class ExpiringStore<V extends Record> {
         return cache.asMap().compute(key, (ignored, current) -> current == null ? initial.get() : update.apply(current));
     }
 
+    /** Changes a record that exists and keeps its expiry. A change to null removes the record. */
     public Optional<V> update(KeyedHash key, UnaryOperator<V> change) {
         return Optional.ofNullable(cache.asMap().computeIfPresent(key, (ignored, current) -> change.apply(current)));
     }
