@@ -2,6 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   Type,
   afterNextRender,
   computed,
@@ -9,6 +10,7 @@ import {
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DossierStore } from '../../../core/dossier/dossier-store';
@@ -56,6 +58,8 @@ export class ExperimentRunner {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly leavePage = inject(LEAVE_PAGE);
+  private readonly runButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>('runButton');
 
   protected readonly text = this.localeService.text;
   protected readonly interactive = signal(false);
@@ -85,8 +89,14 @@ export class ExperimentRunner {
   protected readonly label = computed(() => {
     const kind = this.outcomeKind();
     return kind !== null && kind !== 'failed'
-      ? this.text().checkAgain
+      ? (this.content().again ?? this.text().checkAgain)
       : (this.runLabel() ?? this.text().run);
+  });
+
+  protected readonly offered = computed(() => {
+    const name = this.result()?.offers;
+    const text = name ? this.content().actions?.[name] : undefined;
+    return name && text ? { name, ...text } : null;
   });
 
   protected readonly shown = computed(() => {
@@ -141,7 +151,10 @@ export class ExperimentRunner {
     });
   }
 
-  protected async run(returnedRun: string | null = null): Promise<void> {
+  protected async run(
+    returnedRun: string | null = null,
+    action: string | null = null,
+  ): Promise<void> {
     if (this.running()) {
       return;
     }
@@ -160,6 +173,7 @@ export class ExperimentRunner {
           signal: abort.signal,
           locale: this.localeService.locale(),
           returnedRun,
+          action,
         }),
         timedOut,
       ]);
@@ -190,6 +204,10 @@ export class ExperimentRunner {
     } finally {
       clearTimeout(timer);
       this.running.set(false);
+      // The pressed button is about to leave the page; focus must not be left on nothing.
+      if (action !== null && this.offered() === null) {
+        this.runButton().nativeElement.focus();
+      }
     }
   }
 }

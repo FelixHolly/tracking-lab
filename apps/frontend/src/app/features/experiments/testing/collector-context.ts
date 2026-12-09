@@ -9,6 +9,7 @@ export function collectorContext(
     signal: new AbortController().signal,
     locale: 'en',
     returnedRun: null,
+    action: null,
     ...overrides,
   };
 }

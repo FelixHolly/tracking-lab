@@ -63,6 +63,8 @@ export interface ExperimentResult<TReadout> {
   state: TechniqueState;
   /** Set when the experiment goes on at another site: the address to open next. */
   continueAt?: string;
+  /** Set when the visitor may take one more step now: its name. The page shows a second button for it. */
+  offers?: string;
 }
 
 export interface CollectorContext {
@@ -72,6 +74,8 @@ export interface CollectorContext {
   locale: Locale;
   /** The run named in the address, when the visitor returns from a trip this tab started. */
   returnedRun: string | null;
+  /** The further step the visitor pressed, or null for the run button. */
+  action: string | null;
 }
 
 export type Collector<TReadout> = (
@@ -93,6 +97,11 @@ export interface OutcomeText {
   explanation: string;
 }
 
+export interface ActionText {
+  label: string;
+  disclosure: string;
+}
+
 export interface ExperimentContent {
   technicalName: string;
   intro: readonly [string] | readonly [string, string];
@@ -103,6 +112,9 @@ export interface ExperimentContent {
   whoUsesIt: readonly PrevalenceClaim[];
   protection: readonly [string, ...string[]];
   labels?: Readonly<Record<string, string>>;
+  /** The run button's label after a run, where "Check again" does not fit. */
+  again?: string;
+  actions?: Readonly<Record<string, ActionText>>;
 }
 
 export interface ShownCode {

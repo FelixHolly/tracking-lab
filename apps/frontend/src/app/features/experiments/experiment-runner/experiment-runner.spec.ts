@@ -348,6 +348,172 @@ describe('ExperimentRunner', () => {
     expect(button(host).textContent?.trim()).toBe('Noch einmal prüfen');
   });
 
+  describe('a further action', () => {
+    const CONTENT: ExperimentContent = {
+      ...ETAG_CONTENT_EN,
+      again: 'Visit again',
+      actions: {
+        more: { label: 'Do one more thing', disclosure: 'Reads nothing new.' },
+      },
+    };
+    const OFFERING: ExperimentResult<unknown> = { ...EXPOSED, offers: 'more' };
+
+    const further = (host: HTMLElement): HTMLButtonElement | null =>
+      host.querySelector<HTMLButtonElement>('.further button');
+
+    async function pressFurther(host: HTMLElement): Promise<void> {
+      further(host)?.focus();
+      further(host)?.click();
+      await settle();
+    }
+
+    it('shows its button with the disclosure above it', async () => {
+      const host = await render(
+        entryWith(async () => OFFERING),
+        { content: CONTENT },
+      );
+      expect(further(host)).toBeNull();
+      await press(host);
+      expect(further(host)?.textContent?.trim()).toBe('Do one more thing');
+      const disclosure = host.querySelector('.further p');
+      expect(disclosure?.textContent?.trim()).toBe('Reads nothing new.');
+      expect(
+        disclosure?.compareDocumentPosition(further(host) as Node),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('runs the collector with that action and the state of the last result', async () => {
+      const host = await render(
+        entryWith(async () => OFFERING),
+        { content: CONTENT },
+      );
+      await press(host);
+      await pressFurther(host);
+      expect(
+        contexts.map(({ action, state }) => ({ action, state })),
+      ).toEqual([
+        { action: null, state: {} },
+        { action: 'more', state: { token: 'abcd' } },
+      ]);
+    });
+
+    it('records the result of an action in the dossier like any run', async () => {
+      const host = await render(
+        entryWith(async ({ action }) =>
+          action === 'more'
+            ? {
+                ...EXPOSED,
+                outcome: { kind: 'protected', reason: 'cache-not-reused' },
+                state: { token: 'efgh' },
+              }
+            : OFFERING,
+        ),
+        { content: CONTENT },
+      );
+      await press(host);
+      await pressFurther(host);
+      expect(TestBed.inject(DossierStore).entryFor('etag')).toMatchObject({
+        outcome: 'protected',
+        state: { token: 'efgh' },
+      });
+      expect(host.getAttribute('data-outcome')).toBe('protected');
+    });
+
+    it('shows no second button without an offer', async () => {
+      const host = await render(
+        entryWith(async () => EXPOSED),
+        { content: CONTENT },
+      );
+      await press(host);
+      expect(further(host)).toBeNull();
+    });
+
+    it('shows no second button without a text for the offer', async () => {
+      const host = await render(entryWith(async () => OFFERING));
+      await press(host);
+      expect(further(host)).toBeNull();
+    });
+
+    it('shows no second button after a failed run', async () => {
+      const host = await render(
+        entryWith(async () => ({ ...FAILED, offers: 'more' })),
+        { content: CONTENT },
+      );
+      await press(host);
+      expect(further(host)).toBeNull();
+    });
+
+    it('starts nothing while a run is under way', async () => {
+      const pending = deferred<ExperimentResult<unknown>>();
+      let runs = 0;
+      const host = await render(
+        entryWith(() => (++runs === 1 ? Promise.resolve(OFFERING) : pending.promise)),
+        { content: CONTENT },
+      );
+      await press(host);
+      await pressFurther(host);
+      expect(further(host)?.getAttribute('aria-busy')).toBe('true');
+      await pressFurther(host);
+      await press(host);
+      expect(contexts.length).toBe(2);
+      pending.resolve(OFFERING);
+      await settle();
+      expect(further(host)?.getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('moves focus to the run button when the offer ends', async () => {
+      const host = await render(
+        entryWith(async ({ action }) => (action === 'more' ? EXPOSED : OFFERING)),
+        { content: CONTENT },
+      );
+      document.body.append(host);
+      await press(host);
+      await pressFurther(host);
+      expect(further(host)).toBeNull();
+      expect(document.activeElement).toBe(button(host));
+      host.remove();
+    });
+
+    it('keeps focus on the second button while it is still offered', async () => {
+      const host = await render(
+        entryWith(async () => OFFERING),
+        { content: CONTENT },
+      );
+      document.body.append(host);
+      await press(host);
+      await pressFurther(host);
+      expect(document.activeElement).toBe(further(host));
+      host.remove();
+    });
+
+    it("reads the technique's own label on the run button after a run", async () => {
+      const host = await render(
+        entryWith(async () => EXPOSED),
+        { content: CONTENT },
+      );
+      expect(button(host).textContent?.trim()).toBe('Run this on my browser');
+      await press(host);
+      expect(button(host).textContent?.trim()).toBe('Visit again');
+    });
+
+    it('is gone when the page shows another technique', async () => {
+      const host = await render(
+        entryWith(async () => OFFERING),
+        { content: CONTENT },
+      );
+      await press(host);
+      fixture.componentRef.setInput(
+        'entry',
+        entryWith(async () => OFFERING, {
+          ...ETAG_DEFINITION,
+          id: 'canvas-fingerprint',
+        }),
+      );
+      await fixture.whenStable();
+      expect(further(host)).toBeNull();
+    });
+  });
+
   describe('trips', () => {
     const RUN = 'k3f9Qw2LxT0aBc8dEfGhIj';
     const TRIP_URL = 'https://news.localhost/article?run=' + RUN;

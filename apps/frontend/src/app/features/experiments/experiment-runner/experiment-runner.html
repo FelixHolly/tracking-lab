@@ -8,6 +8,7 @@
 </section>
 
 <button
+  #runButton
   class="button"
   type="button"
   [disabled]="!interactive()"
@@ -45,6 +46,19 @@
   </p>
   @if (shown(); as shown) {
   <ng-container *ngComponentOutlet="shown.component; inputs: shown.inputs" />
+  @if (offered(); as offered) {
+  <div class="further">
+    <p>{{ offered.disclosure }}</p>
+    <button
+      class="button quiet"
+      type="button"
+      [attr.aria-busy]="running() ? 'true' : null"
+      (click)="run(null, offered.name)"
+    >
+      {{ offered.label }}
+    </button>
+  </div>
+  }
   <p class="follow-up">{{ content().followUp }}</p>
   } @else {
   <p class="failed">{{ text().failed }}</p>
