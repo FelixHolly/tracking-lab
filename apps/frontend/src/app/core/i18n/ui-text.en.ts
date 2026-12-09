@@ -29,6 +29,7 @@ export const UI_TEXT_EN = {
   stepOf: 'Step {n} of 8',
   inPreparation: 'In preparation',
   next: 'Next: {title}',
+  toDossier: 'See your dossier',
   sourcePublished: 'published {date}',
   sourceRead: 'read {date}',
   verified: {
@@ -105,6 +106,12 @@ export const UI_TEXT_EN = {
     'followed-by-link': 'Demo news site, then demo shop (by link)',
     'known-parameter-removed': 'Well-known link number: removed',
     'link-identifiers-removed': 'Link numbers: removed',
+    'respawned-identifier': 'Number that came back after deletion',
+    'all-copies-removed': 'Respawning: every copy removed',
+    'copies-refused': 'Respawning: no copies kept',
+    'canvas-picture': 'Canvas picture',
+    'canvas-noise': 'Canvas picture: different on every read',
+    'canvas-read-blocked': 'Canvas picture: not readable',
   },
   forget: {
     button: 'Forget everything now',

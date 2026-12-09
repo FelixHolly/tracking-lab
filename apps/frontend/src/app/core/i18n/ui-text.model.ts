@@ -24,6 +24,7 @@ export interface UiText {
   stepOf: string;
   inPreparation: string;
   next: string;
+  toDossier: string;
   sourcePublished: string;
   sourceRead: string;
   verified: {

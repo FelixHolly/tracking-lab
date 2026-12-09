@@ -1,5 +1,5 @@
 import { TECHNIQUE_IDS } from '../../core/techniques/technique-id';
-import { LAB_PATH, actOf, nextAvailable, stepOf } from './lab-path';
+import { LAB_PATH, actOf, isLastStep, nextAvailable, stepOf } from './lab-path';
 
 describe('lab path', () => {
   it('covers all eight techniques once, in order', () => {
@@ -27,5 +27,11 @@ describe('lab path', () => {
     expect(nextAvailable('request-data', exists)).toBe('etag');
     expect(nextAvailable('etag', exists)).toBeUndefined();
     expect(nextAvailable('canvas-fingerprint', () => true)).toBeUndefined();
+  });
+
+  it('knows the last step of the path', () => {
+    expect(isLastStep('canvas-fingerprint')).toBe(true);
+    expect(isLastStep('cookie-respawning')).toBe(false);
+    expect(isLastStep('request-data')).toBe(false);
   });
 });

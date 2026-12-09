@@ -377,9 +377,9 @@ describe('ExperimentRunner', () => {
       expect(further(host)?.textContent?.trim()).toBe('Do one more thing');
       const disclosure = host.querySelector('.further p');
       expect(disclosure?.textContent?.trim()).toBe('Reads nothing new.');
-      expect(
-        disclosure?.compareDocumentPosition(further(host) as Node),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(disclosure?.compareDocumentPosition(further(host) as Node)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
     });
 
     it('runs the collector with that action and the state of the last result', async () => {
@@ -389,9 +389,7 @@ describe('ExperimentRunner', () => {
       );
       await press(host);
       await pressFurther(host);
-      expect(
-        contexts.map(({ action, state }) => ({ action, state })),
-      ).toEqual([
+      expect(contexts.map(({ action, state }) => ({ action, state }))).toEqual([
         { action: null, state: {} },
         { action: 'more', state: { token: 'abcd' } },
       ]);
@@ -447,7 +445,9 @@ describe('ExperimentRunner', () => {
       const pending = deferred<ExperimentResult<unknown>>();
       let runs = 0;
       const host = await render(
-        entryWith(() => (++runs === 1 ? Promise.resolve(OFFERING) : pending.promise)),
+        entryWith(() =>
+          ++runs === 1 ? Promise.resolve(OFFERING) : pending.promise,
+        ),
         { content: CONTENT },
       );
       await press(host);
@@ -463,7 +463,9 @@ describe('ExperimentRunner', () => {
 
     it('moves focus to the run button when the offer ends', async () => {
       const host = await render(
-        entryWith(async ({ action }) => (action === 'more' ? EXPOSED : OFFERING)),
+        entryWith(async ({ action }) =>
+          action === 'more' ? EXPOSED : OFFERING,
+        ),
         { content: CONTENT },
       );
       document.body.append(host);

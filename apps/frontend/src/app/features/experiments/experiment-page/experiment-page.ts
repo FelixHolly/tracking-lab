@@ -15,7 +15,13 @@ import { findExperiment } from '../experiment-registry';
 import { IsoDate, ShownCode } from '../experiment.model';
 import { ResolvedExperiment } from '../experiment.resolver';
 import { ExperimentRunner } from '../experiment-runner/experiment-runner';
-import { LAB_PATH, actOf, nextAvailable, stepOf } from '../lab-path';
+import {
+  LAB_PATH,
+  actOf,
+  isLastStep,
+  nextAvailable,
+  stepOf,
+} from '../lab-path';
 
 @Component({
   selector: 'app-experiment-page',
@@ -102,11 +108,14 @@ export class ExperimentPage {
       this.id(),
       (candidate) => findExperiment(candidate) !== undefined,
     );
-    return id
-      ? {
-          link: ['/', this.locale(), 'lab', id],
-          label: fill(this.text().next, { title: this.text().technique[id] }),
-        }
+    if (id) {
+      return {
+        link: ['/', this.locale(), 'lab', id],
+        label: fill(this.text().next, { title: this.text().technique[id] }),
+      };
+    }
+    return isLastStep(this.id())
+      ? { link: ['/', this.locale(), 'dossier'], label: this.text().toDossier }
       : null;
   });
 

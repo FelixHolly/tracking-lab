@@ -5,13 +5,17 @@ import { EXPERIMENTS } from './experiment-registry';
 import { scriptedFetch } from './testing/scripted-fetch';
 
 describe('provideExperimentCleanups', () => {
-  it('offers a cleanup for every experiment that stores on the server', () => {
+  it('offers a cleanup for every experiment that stores anything', () => {
     TestBed.configureTestingModule({
       providers: [provideExperimentCleanups()],
     });
     expect(Object.keys(TestBed.inject(TECHNIQUE_CLEANUPS))).toEqual(
       Object.entries(EXPERIMENTS)
-        .filter(([, entry]) => entry.definition.disclosure.storesOnServer)
+        .filter(
+          ([, { definition }]) =>
+            definition.disclosure.storesOnServer ||
+            definition.disclosure.storesInBrowser,
+        )
         .map(([id]) => id),
     );
     expect(TestBed.inject(TECHNIQUE_CLEANUPS)['request-data']).toBeUndefined();

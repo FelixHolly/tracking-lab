@@ -29,6 +29,7 @@ export const UI_TEXT_DE = {
   stepOf: 'Schritt {n} von 8',
   inPreparation: 'In Vorbereitung',
   next: 'Weiter: {title}',
+  toDossier: 'Dein Dossier ansehen',
   sourcePublished: 'veröffentlicht am {date}',
   sourceRead: 'gelesen am {date}',
   verified: {
@@ -105,6 +106,12 @@ export const UI_TEXT_DE = {
     'followed-by-link': 'Demo-Nachrichtenseite, dann Demo-Shop (per Link)',
     'known-parameter-removed': 'Bekannte Link-Nummer: entfernt',
     'link-identifiers-removed': 'Link-Nummern: entfernt',
+    'respawned-identifier': 'Zahl, die nach dem Löschen zurückkam',
+    'all-copies-removed': 'Wiederherstellung: alle Kopien entfernt',
+    'copies-refused': 'Wiederherstellung: keine Kopien behalten',
+    'canvas-picture': 'Canvas-Bild',
+    'canvas-noise': 'Canvas-Bild: bei jedem Auslesen anders',
+    'canvas-read-blocked': 'Canvas-Bild: nicht auslesbar',
   },
   forget: {
     button: 'Jetzt alles vergessen',

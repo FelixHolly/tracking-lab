@@ -39,6 +39,12 @@ export const FACT_KEYS = [
   'followed-by-link',
   'known-parameter-removed',
   'link-identifiers-removed',
+  'respawned-identifier',
+  'all-copies-removed',
+  'copies-refused',
+  'canvas-picture',
+  'canvas-noise',
+  'canvas-read-blocked',
 ] as const;
 
 export type FactKey = (typeof FACT_KEYS)[number];

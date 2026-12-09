@@ -23,6 +23,10 @@ export function stepOf(id: TechniqueId): number {
   return ORDER.indexOf(id) + 1;
 }
 
+export function isLastStep(id: TechniqueId): boolean {
+  return stepOf(id) === ORDER.length;
+}
+
 export function actOf(id: TechniqueId): ActId {
   const act = LAB_PATH.find((candidate) => candidate.steps.includes(id));
   if (!act) {

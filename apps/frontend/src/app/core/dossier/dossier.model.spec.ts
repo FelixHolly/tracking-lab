@@ -16,6 +16,22 @@ describe('parseDossier', () => {
     expect(parseDossier(JSON.stringify([etag]))).toEqual([etag]);
   });
 
+  it('keeps the facts of the last two steps', () => {
+    const entry: DossierEntry = {
+      ...etag,
+      techniqueId: 'canvas-fingerprint',
+      facts: [
+        { category: 'identifier', key: 'respawned-identifier', value: 'ab..' },
+        { category: 'defence', key: 'all-copies-removed', value: '' },
+        { category: 'defence', key: 'copies-refused', value: '' },
+        { category: 'identifier', key: 'canvas-picture', value: '3fa9...' },
+        { category: 'defence', key: 'canvas-noise', value: '' },
+        { category: 'defence', key: 'canvas-read-blocked', value: '' },
+      ],
+    };
+    expect(parseDossier(JSON.stringify([entry]))).toEqual([entry]);
+  });
+
   it('returns empty for null, garbage and non-arrays', () => {
     for (const raw of [null, '{', '{"a":1}', '42', '"text"', 'null']) {
       expect(parseDossier(raw)).toEqual([]);
