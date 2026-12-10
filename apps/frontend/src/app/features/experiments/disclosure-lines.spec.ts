@@ -31,9 +31,9 @@ describe('disclosureLines', () => {
   });
 
   it('says that nothing leaves the site only when that is true', () => {
-    expect(
-      linesFor({ storesOnServer: false, leavesLabDomain: false }),
-    ).toEqual([...ETAG_CONTENT_EN.disclosure, TEXT.staysOnSite]);
+    expect(linesFor({ storesOnServer: false, leavesLabDomain: false })).toEqual(
+      [...ETAG_CONTENT_EN.disclosure, TEXT.staysOnSite],
+    );
   });
 
   it('puts the server line before the line about the site', () => {

@@ -34,6 +34,12 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
       explanation:
         'Das warst du in einem anderen Fenster oder jemand, dessen Gerät und Browser genauso zeichnen wie deine. Dafür wurde nichts in deinem Browser gespeichert.',
     },
+    'recognised-earlier': {
+      headline:
+        'In diesem Tab schon einmal wiedererkannt. Dieses Mal hat unser Server das Bild nur aus diesem Tab gesehen.',
+      explanation:
+        'Die andere Sichtung ist inzwischen abgelaufen oder wurde dort vergessen. Einmal wiedererkannt zu werden genügt als Beweis: Dieses Bild kann als Nummer für dein Gerät dienen.',
+    },
     'only-this-tab': {
       headline:
         'Nicht wiedererkannt. Unser Server hat dieses Bild in der letzten Stunde nur aus diesem Tab gesehen.',

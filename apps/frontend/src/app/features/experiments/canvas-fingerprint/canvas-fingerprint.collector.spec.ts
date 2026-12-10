@@ -180,7 +180,10 @@ describe('collectCanvasFingerprint', () => {
 
     browserReturns(PIXELS);
     const asked = await press([seen(2)], proven, 'recognise').result;
-    expect(asked.outcome).toEqual({ kind: 'exposed', reason: 'only-this-tab' });
+    expect(asked.outcome).toEqual({
+      kind: 'exposed',
+      reason: 'recognised-earlier',
+    });
     expect(asked.state).toEqual({
       ...sent(fingerprint, 3),
       recognised: fingerprint,

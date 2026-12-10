@@ -165,7 +165,12 @@ function compared(
   return {
     outcome: {
       kind: recognised ? 'exposed' : 'inconclusive',
-      reason: seenElsewhere > 0 ? 'recognised' : 'only-this-tab',
+      reason:
+        seenElsewhere > 0
+          ? 'recognised'
+          : recognised
+            ? 'recognised-earlier'
+            : 'only-this-tab',
     },
     readout: readoutOf(picture, seenElsewhere, own + 1),
     facts: recognised ? [identifier(picture.first)] : [],

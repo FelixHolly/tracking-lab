@@ -33,6 +33,12 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
       explanation:
         'That was you in another window, or someone whose device and browser draw exactly like yours. Nothing was stored in your browser for this.',
     },
+    'recognised-earlier': {
+      headline:
+        'Recognised earlier in this tab. This time our server saw the picture only from this tab.',
+      explanation:
+        'The other sighting has run out since or was forgotten there. Being recognised once is enough to show it: this picture can serve as a number for your device.',
+    },
     'only-this-tab': {
       headline:
         'Not recognised. In the last hour our server saw this picture only from this tab.',

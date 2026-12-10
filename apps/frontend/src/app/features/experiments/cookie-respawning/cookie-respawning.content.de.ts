@@ -91,7 +91,7 @@ export const COOKIE_RESPAWNING_CONTENT_DE = {
     'delete-cookie': {
       label: 'Cookie löschen',
       disclosure:
-        'Löscht das Cookie dieses Versuchs aus deinem Browser. Die Kopien bleiben. Es wird nichts gesendet.',
+        'Löscht das Cookie dieses Versuchs aus deinem Browser und sieht nach, ob die Kopien noch da sind. Die Kopien bleiben. Es wird nichts gesendet.',
     },
   },
   labels: {
