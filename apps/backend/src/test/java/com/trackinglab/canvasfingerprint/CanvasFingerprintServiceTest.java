@@ -10,6 +10,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -159,6 +161,23 @@ class CanvasFingerprintServiceTest {
         ask(PICTURE, TAB);
         service.forget(PICTURE, OTHER_TAB);
         assertThat(ask(PICTURE, "C".repeat(22))).isEqualTo(new CanvasAnswer(1, 1));
+    }
+
+    @Test
+    void aTabWhoseRecordWasCrowdedOutIsNeverTakenForSomeoneElse() {
+        List<String> tabs = IntStream.range(0, 1100)
+                .mapToObj(number -> String.format("%022d", number))
+                .toList();
+        tabs.forEach(tab -> ask(PICTURE, tab));
+        tabs.forEach(tab -> service.forget(PICTURE, tab));
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(0, 1));
+    }
+
+    @Test
+    void aCrowdedStoreNeverShowsATabItsOwnSightingsAsFromElsewhere() {
+        ask(PICTURE, TAB);
+        IntStream.range(0, 1100).forEach(number -> ask(OTHER, String.format("%022d", number)));
+        assertThat(seenElsewhere(PICTURE, TAB)).isZero();
     }
 
     @ParameterizedTest

@@ -269,6 +269,26 @@ describe('ExperimentRunner', () => {
     expect(button(host).textContent?.trim()).toBe('Run this on my browser');
   });
 
+  it('keeps at once what a collector asks to keep, even when the run then fails', async () => {
+    const runs: Collector<unknown>[] = [
+      async () => EXPOSED,
+      async ({ keep }) => {
+        keep({ token: 'kept-before-sending' });
+        throw new Error('the answer never arrived');
+      },
+    ];
+    const host = await render(
+      entryWith((context) => (runs.shift() ?? runs[0])(context)),
+    );
+    await press(host);
+    await press(host);
+    expect(host.getAttribute('data-outcome')).toBe('failed');
+    const entry = TestBed.inject(DossierStore).entryFor('etag');
+    expect(entry?.outcome).toBe('exposed');
+    expect(entry?.facts).toEqual(EXPOSED.facts);
+    expect(entry?.state).toEqual({ token: 'kept-before-sending' });
+  });
+
   it('counts a collector that throws as failed', async () => {
     const host = await render(
       entryWith(async () => {

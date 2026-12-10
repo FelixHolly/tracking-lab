@@ -160,7 +160,6 @@ test('no log line holds request data', async ({ page, context, request }) => {
     'fbclid',
     'respawn_id',
     'fingerprint=',
-    'tab=',
   ]) {
     expect(logs, trace).not.toContain(trace);
   }

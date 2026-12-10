@@ -9,6 +9,7 @@ const SIGHTINGS = '/api/experiments/canvas-fingerprint/sightings';
 const WIDTH = 280;
 const HEIGHT = 80;
 const TEXT = 'Cwm fjordbank glyphs vext quiz';
+const TAB = /^[A-Za-z0-9_-]{22}$/;
 
 export interface CanvasFingerprintReadout {
   /** What the browser returned for the picture, as a data address for showing it. */
@@ -35,10 +36,7 @@ type Result = ExperimentResult<CanvasFingerprintReadout>;
  */
 export const collectCanvasFingerprint: Collector<
   CanvasFingerprintReadout
-> = async ({ fetch, state: given, signal, action }) => {
-  // Picked on the first press and kept in this tab, so that the server can tell this tab's
-  // questions from everyone else's. Nothing is sent before the second button.
-  const state = given['tab'] ? given : { ...given, tab: randomNumber() };
+> = async ({ fetch, state, signal, action, keep }) => {
   const picture = await drawAndRead();
   if (picture === null) {
     return blocked(state);
@@ -49,14 +47,22 @@ export const collectCanvasFingerprint: Collector<
   if (action !== 'recognise') {
     return drawn(picture, state);
   }
+  const asking = {
+    ...state,
+    tab: TAB.test(state['tab'] ?? '') ? state['tab'] : randomNumber(),
+    [picture.first]: state[picture.first] ?? '0',
+  };
+  // The server may count a question whose answer never arrives. Kept first, the tab still
+  // knows its number then, and forgetting can take that sighting off.
+  keep(asking);
   try {
     return compared(
       picture,
-      await askServer(picture.first, state['tab'], fetch, signal),
-      state,
+      await askServer(picture.first, asking.tab, fetch, signal),
+      asking,
     );
   } catch {
-    return failed(state);
+    return failed(asking);
   }
 };
 

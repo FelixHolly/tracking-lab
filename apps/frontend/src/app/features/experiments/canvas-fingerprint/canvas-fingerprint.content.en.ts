@@ -8,8 +8,8 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
   ],
   disclosure: [
     'Your browser draws a small picture that you do not see. This page reads it back and turns it into a short code.',
-    'Nothing is sent until you press the second button. The technique itself stores nothing in your browser.',
-    "The second button sends the code and a random number for this tab to our server. The server remembers a hash of both and counts how often it has seen the picture. The random number lets it tell your own questions from someone else's, and it is kept with your dossier in this tab.",
+    'Nothing is sent or stored until you press the second button.',
+    "The second button sends the code and a random number for this tab to our server. The server remembers a hash of both and counts how often it has seen the picture. The number tells this tab's questions from those of any other window. It is picked at that press and kept with your dossier in this tab.",
   ],
   outcomes: {
     drawn: {
@@ -54,7 +54,7 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
     'The script turns all the dots into a code of 64 characters. Two pictures that differ in a single dot give two completely different codes. That code is the fingerprint.',
     'The technique writes nothing to your browser. There is no cookie to delete and no storage to clear. The site only has to ask your browser to draw again.',
     'The picture alone often does not single out one person: two phones of the same model with the same software draw the same picture. Trackers therefore combine it with many other signals, such as the screen size, the time zone and the list of fonts.',
-    'Our server keeps a hash of the code and a count for at most 60 minutes. A real tracker needs nothing more. So that we can tell your own questions from a sighting somewhere else, this tab sends a random number along, which is kept as a hash too. When you forget everything, the server takes off what this tab sent.',
+    'A real tracker needs only the code. Our server keeps a hash of it and a count for at most 60 minutes. So that this tab does not recognise itself, it sends a random number along, which is kept as a hash too. When you forget everything, the server takes off what this tab sent.',
   ],
   whoUsesIt: [
     {
@@ -98,7 +98,7 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
     recognise: {
       label: 'Can I be recognised?',
       disclosure:
-        'Sends the code of your picture and a random number for this tab to our server. It keeps a hash of both for at most 60 minutes and tells you whether it has seen the same picture from anywhere else.',
+        'Sends the code of your picture and a random number for this tab to our server. It keeps a hash of both for at most 60 minutes and tells you whether it has seen the same picture from anywhere else. The number is kept with your dossier in this tab.',
     },
   },
   labels: {

@@ -10,6 +10,7 @@ export function collectorContext(
     locale: 'en',
     returnedRun: null,
     action: null,
+    keep: () => undefined,
     ...overrides,
   };
 }

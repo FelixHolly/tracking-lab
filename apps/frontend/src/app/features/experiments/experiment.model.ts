@@ -76,6 +76,8 @@ export interface CollectorContext {
   returnedRun: string | null;
   /** The further step the visitor pressed, or null for the run button. */
   action: string | null;
+  /** Saves state at once, for what must be known even if the run never gets an answer. */
+  keep: (state: TechniqueState) => void;
 }
 
 export type Collector<TReadout> = (

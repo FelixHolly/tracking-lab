@@ -91,6 +91,11 @@ class CanvasFingerprintControllerTest {
     @ValueSource(strings = {"", "short", "42", "AAAAAAAAAAAAAAAAAAAAAAA"})
     void rejectsABodyWithoutATabNumber(String tab) throws Exception {
         ask(PICTURE, tab).andExpect(status().isBadRequest());
+        ask(PICTURE, TAB).andExpect(content().json(answer(0, 1), true));
+    }
+
+    @Test
+    void rejectsABodyThatLeavesTheTabNumberOut() throws Exception {
         send("{\"fingerprint\":\"" + PICTURE + "\"}", "lab.localhost").andExpect(status().isBadRequest());
         send("{\"fingerprint\":\"" + PICTURE + "\",\"tab\":null}", "lab.localhost")
                 .andExpect(status().isBadRequest());

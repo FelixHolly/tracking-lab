@@ -185,6 +185,7 @@ export class ExperimentRunner {
           locale: this.localeService.locale(),
           returnedRun,
           action,
+          keep: (state) => this.dossier.remember(id, state),
         }),
         timedOut,
       ]);

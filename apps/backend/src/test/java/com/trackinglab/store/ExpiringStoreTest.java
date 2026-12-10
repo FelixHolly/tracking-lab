@@ -3,6 +3,8 @@ package com.trackinglab.store;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ExpiringStoreTest {
@@ -66,6 +68,37 @@ class ExpiringStoreTest {
         create(store, key);
         store.remove(key);
         assertThat(store.find(key)).isEmpty();
+    }
+
+    @Test
+    void tellsWhichRecordsWereCrowdedOut() {
+        List<Visit> crowdedOut = new ArrayList<>();
+        ExpiringStore<Visit> crowded = new ExpiringStoreFactory(
+                        new StoreProperties(Duration.ofMinutes(60), 3), ticker)
+                .create(Visit.class, crowdedOut::add);
+        for (int i = 0; i < 5; i++) {
+            create(crowded, hasher.hash("key-" + i));
+        }
+        assertThat(crowded.size()).isLessThanOrEqualTo(3);
+        assertThat(crowdedOut).hasSize(2);
+    }
+
+    @Test
+    void aRecordThatRanOutOrWasRemovedIsNotCrowdedOut() {
+        List<Visit> crowdedOut = new ArrayList<>();
+        ExpiringStore<Visit> roomy = new ExpiringStoreFactory(
+                        new StoreProperties(Duration.ofMinutes(60), 3), ticker)
+                .create(Visit.class, crowdedOut::add);
+        create(roomy, key);
+        roomy.remove(key);
+        create(roomy, key);
+        roomy.take(key);
+        create(roomy, key);
+        roomy.update(key, visit -> null);
+        create(roomy, key);
+        ticker.advance(Duration.ofMinutes(61));
+        assertThat(roomy.size()).isZero();
+        assertThat(crowdedOut).isEmpty();
     }
 
     @Test
