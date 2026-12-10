@@ -8,8 +8,8 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
   ],
   disclosure: [
     'Dein Browser zeichnet ein kleines Bild, das du nicht siehst. Die Seite liest es aus und macht daraus einen kurzen Code.',
-    'Der Versuch speichert nichts in deinem Browser, und gesendet wird erst etwas, wenn du den zweiten Knopf drückst.',
-    'Der zweite Knopf schickt den Code an unseren Server. Der merkt sich einen Hash davon und zählt, wie oft er ihn gesehen hat.',
+    'Gesendet wird erst etwas, wenn du den zweiten Knopf drückst. Die Technik selbst speichert nichts in deinem Browser.',
+    'Der zweite Knopf schickt den Code und eine Zufallsnummer für diesen Tab an unseren Server. Der merkt sich von beidem einen Hash und zählt, wie oft er das Bild gesehen hat. An der Zufallsnummer erkennt er, welche Anfragen von dir selbst stammen. Sie liegt bei deinem Dossier in diesem Tab.',
   ],
   outcomes: {
     drawn: {
@@ -55,7 +55,7 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
     'Aus allen Punkten macht das Skript einen Code aus 64 Zeichen. Zwei Bilder, die sich in einem einzigen Punkt unterscheiden, ergeben zwei völlig verschiedene Codes. Dieser Code ist der Fingerabdruck.',
     'Die Technik schreibt nichts in deinen Browser. Es gibt kein Cookie zu löschen und keinen Speicher zu leeren. Die Website muss deinen Browser nur noch einmal zeichnen lassen.',
     'Das Bild allein hebt oft keine einzelne Person heraus: Zwei Telefone desselben Modells mit derselben Software zeichnen dasselbe Bild. Tracker verbinden es deshalb mit vielen weiteren Merkmalen, etwa der Bildschirmgröße, der Zeitzone und der Liste der Schriften.',
-    'Unser Server behält einen Hash des Codes und einen Zähler für höchstens 60 Minuten. Wenn du alles vergessen lässt, zieht er die Sichtungen ab, die dieser Tab gesendet hat.',
+    'Unser Server behält einen Hash des Codes und einen Zähler für höchstens 60 Minuten. Mehr braucht ein echter Tracker nicht. Damit wir deine eigenen Anfragen von einer Sichtung anderswo unterscheiden können, schickt dieser Tab eine Zufallsnummer mit, die ebenfalls nur als Hash aufbewahrt wird. Wenn du alles vergessen lässt, zieht der Server ab, was dieser Tab gesendet hat.',
   ],
   whoUsesIt: [
     {
@@ -99,7 +99,7 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
     recognise: {
       label: 'Bin ich wiederzuerkennen?',
       disclosure:
-        'Schickt den Code deines Bildes an unseren Server. Er behält einen Hash davon für höchstens 60 Minuten und sagt dir, ob er dasselbe Bild schon gesehen hat.',
+        'Schickt den Code deines Bildes und eine Zufallsnummer für diesen Tab an unseren Server. Er behält von beidem einen Hash für höchstens 60 Minuten und sagt dir, ob er dasselbe Bild schon von woanders gesehen hat.',
     },
   },
   labels: {

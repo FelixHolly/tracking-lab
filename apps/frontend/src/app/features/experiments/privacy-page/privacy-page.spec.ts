@@ -77,7 +77,7 @@ describe('PrivacyPage', () => {
       'Can I be recognised?',
     );
     expect(canvas.querySelector('.further')?.textContent).toContain(
-      'Sends the code of your picture to our server.',
+      'Sends the code of your picture and a random number for this tab to our server.',
     );
     const etag = page.querySelectorAll('.experiment')[steps.indexOf('etag')];
     expect(etag.querySelector('.further')).toBeNull();

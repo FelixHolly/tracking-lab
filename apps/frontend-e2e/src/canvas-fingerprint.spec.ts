@@ -44,8 +44,8 @@ function apiCalls(page: Page): { path: string; body: string | null }[] {
   return calls;
 }
 
-/** Asks the server and resolves to the start of the count the answer belongs to. */
-async function countAskedOf(
+/** Asks the server and resolves to the sightings from elsewhere it answered with. */
+async function elsewhereAskedOf(
   page: Page,
   sentFromThisTab: number,
 ): Promise<number> {
@@ -55,23 +55,25 @@ async function countAskedOf(
       response.request().method() === 'POST',
   );
   await ask(page, sentFromThisTab);
-  const { since } = (await (await answered).json()) as { since: number };
-  return since;
+  const { seenElsewhere } = (await (await answered).json()) as {
+    seenElsewhere: number;
+  };
+  return seenElsewhere;
 }
 
 /**
- * Every test of an engine shares the count of its picture. If that count ran out between the two
- * questions, the first window asks again and is the one that must be recognised.
+ * Every test of an engine shares the count of its picture, and that count can run out between
+ * the two questions. The first window then asks again: it must now see the second one.
  */
 async function witnessOf(
   first: Page,
   second: Page,
-  sameCount: boolean,
+  secondSawFirst: boolean,
 ): Promise<Page> {
-  if (sameCount) {
+  if (secondSawFirst) {
     return second;
   }
-  await ask(first, 2);
+  await ask(first, 1);
   return first;
 }
 
@@ -89,7 +91,9 @@ test.describe('the canvas fingerprint experiment', () => {
       /^[0-9a-f]{8}\.\.\.$/,
     );
     await expect(
-      page.getByText('Sends the code of your picture to our server.'),
+      page.getByText(
+        'Sends the code of your picture and a random number for this tab to our server.',
+      ),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Draw again' }),
@@ -97,7 +101,7 @@ test.describe('the canvas fingerprint experiment', () => {
     expect(calls).toEqual([]);
   });
 
-  test('the question sends one request with the fingerprint only', async ({
+  test('the question sends one request with the fingerprint and the number of the tab', async ({
     page,
     context,
   }) => {
@@ -107,7 +111,9 @@ test.describe('the canvas fingerprint experiment', () => {
     await ask(page, 1);
     expect(calls).toHaveLength(1);
     expect(calls[0].path).toBe(SIGHTINGS);
-    expect(calls[0].body).toMatch(/^\{"fingerprint":"[0-9a-f]{64}"\}$/);
+    expect(calls[0].body).toMatch(
+      /^\{"fingerprint":"[0-9a-f]{64}","tab":"[A-Za-z0-9_-]{22}"\}$/,
+    );
     await page.getByRole('button', { name: 'Forget everything now' }).click();
     await expect(page.getByText('Everything is forgotten.')).toBeVisible();
   });
@@ -124,6 +130,27 @@ test.describe('the canvas fingerprint experiment', () => {
       await expect(row(page, ELSEWHERE)).toHaveText('0');
     }
     await expect(runner(page)).toHaveAttribute('data-outcome', 'inconclusive');
+  });
+
+  test('a question the server counted but whose answer was lost is not taken for someone else', async ({
+    page,
+    context,
+  }) => {
+    await withPicture(context, ownPicture());
+    await draw(page);
+    await page.route(`**${SIGHTINGS}`, async (route) => {
+      await route.fetch();
+      await route.abort();
+    });
+    await page.getByRole('button', { name: 'Can I be recognised?' }).click();
+    await expect(runner(page)).toHaveAttribute('data-outcome', 'failed');
+    await page.unroute(`**${SIGHTINGS}`);
+
+    await page.getByRole('button', { name: 'Run this on my browser' }).click();
+    await expect(headline(page)).toHaveText(DRAWN);
+    await ask(page, 2);
+    await expect(headline(page)).toHaveText(NOT_RECOGNISED);
+    await expect(row(page, ELSEWHERE)).toHaveText('0');
   });
 
   test('the same picture from another window is recognised', async ({
@@ -157,11 +184,11 @@ test.describe('the canvas fingerprint experiment', () => {
     baseURL,
   }, testInfo) => {
     await draw(page);
-    const first = await countAskedOf(page, 1);
+    await ask(page, 1);
     const other = await otherWindow(browser, baseURL);
     await draw(other);
-    const second = await countAskedOf(other, 1);
-    const witness = await witnessOf(page, other, first === second);
+    const seen = await elsewhereAskedOf(other, 1);
+    const witness = await witnessOf(page, other, seen > 0);
     await expect(runner(witness)).toHaveAttribute(
       'data-outcome',
       expectedOutcome(testInfo.project.name, 'canvas-fingerprint'),

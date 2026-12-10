@@ -8,8 +8,8 @@ const IMAGE = 'data:image/png;base64,AAAA';
 const PIXELS = [10, 20, 30, 255, 40, 50, 60, 255];
 const OTHER_PIXELS = [11, 20, 30, 255, 40, 50, 60, 255];
 const EMPTY = [0, 0, 0, 0, 0, 0, 0, 0];
-const SINCE = 1796810400000;
-const LATER = SINCE + 61 * 60_000;
+const TAB = 'T'.repeat(22);
+const TAB_NUMBER = /^[A-Za-z0-9_-]{22}$/;
 
 async function hashOf(pixels: readonly number[]): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -64,16 +64,15 @@ function press(
   };
 }
 
-const seen = (seenBefore: number, since = SINCE): ScriptedReply => ({
+const seen = (seenElsewhere: number, fromThisTab: number): ScriptedReply => ({
   status: 200,
-  body: { seenBefore, since },
+  body: { seenElsewhere, fromThisTab },
 });
 
-const sent = (
-  fingerprint: string,
-  sightings: number,
-  since = SINCE,
-): TechniqueState => ({ [`${fingerprint}@${since}`]: String(sightings) });
+const sent = (fingerprint: string, sightings: number): TechniqueState => ({
+  tab: TAB,
+  [fingerprint]: String(sightings),
+});
 
 describe('collectCanvasFingerprint', () => {
   let fingerprint: string;
@@ -85,7 +84,7 @@ describe('collectCanvasFingerprint', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('drawing sends nothing and offers the question', async () => {
+  it('drawing sends nothing, picks a number for this tab and offers the question', async () => {
     const { result, calls } = press();
     const { outcome, readout, facts, state, offers } = await result;
     expect(calls).toEqual([]);
@@ -99,8 +98,19 @@ describe('collectCanvasFingerprint', () => {
       seenFromThisTab: 0,
     });
     expect(facts).toEqual([]);
-    expect(state).toEqual({});
+    expect(Object.keys(state)).toEqual(['tab']);
+    expect(state['tab']).toMatch(TAB_NUMBER);
     expect(offers).toBe('recognise');
+  });
+
+  it('keeps the number of the tab from one press to the next', async () => {
+    const first = await press().result;
+    browserReturns(PIXELS);
+    const second = await press([], first.state).result;
+    expect(second.state['tab']).toBe(first.state['tab']);
+    browserReturns(PIXELS);
+    const other = await press().result;
+    expect(other.state['tab']).not.toBe(first.state['tab']);
   });
 
   it('draws on a canvas of 280 by 80 that is never added to the page', async () => {
@@ -116,21 +126,30 @@ describe('collectCanvasFingerprint', () => {
     }
   });
 
-  it('the question sends the fingerprint and nothing else', async () => {
-    const { result, calls } = press([seen(0)], {}, 'recognise');
+  it('the question sends the fingerprint and the number of the tab, nothing else', async () => {
+    const { result, calls } = press([seen(0, 1)], { tab: TAB }, 'recognise');
     await result;
     expect(calls).toEqual([
       {
         url: SIGHTINGS,
         method: 'POST',
         cache: 'no-store',
-        body: JSON.stringify({ fingerprint }),
+        body: JSON.stringify({ fingerprint, tab: TAB }),
       },
     ]);
   });
 
+  it('a question without a number for the tab picks one and keeps it', async () => {
+    const { result, calls } = press([seen(0, 1)], {}, 'recognise');
+    const { state } = await result;
+    expect(state['tab']).toMatch(TAB_NUMBER);
+    expect(calls[0].body).toBe(
+      JSON.stringify({ fingerprint, tab: state['tab'] }),
+    );
+  });
+
   it('a first question from this tab is not a recognition', async () => {
-    const { result } = press([seen(0)], {}, 'recognise');
+    const { result } = press([seen(0, 1)], { tab: TAB }, 'recognise');
     const { outcome, readout, facts, state, offers } = await result;
     expect(outcome).toEqual({ kind: 'inconclusive', reason: 'only-this-tab' });
     expect(readout).toMatchObject({ seenElsewhere: 0, seenFromThisTab: 1 });
@@ -139,16 +158,16 @@ describe('collectCanvasFingerprint', () => {
     expect(offers).toBe('recognise');
   });
 
-  it("this tab's own sightings never count", async () => {
-    const { result } = press([seen(2)], sent(fingerprint, 2), 'recognise');
+  it('takes the count of its own sightings from the server', async () => {
+    const { result } = press([seen(0, 5)], sent(fingerprint, 2), 'recognise');
     const { outcome, readout, state } = await result;
     expect(outcome.reason).toBe('only-this-tab');
-    expect(readout).toMatchObject({ seenElsewhere: 0, seenFromThisTab: 3 });
-    expect(state).toEqual(sent(fingerprint, 3));
+    expect(readout).toMatchObject({ seenElsewhere: 0, seenFromThisTab: 5 });
+    expect(state).toEqual(sent(fingerprint, 5));
   });
 
   it('a sighting from elsewhere is a recognition', async () => {
-    const { result } = press([seen(3)], sent(fingerprint, 1), 'recognise');
+    const { result } = press([seen(2, 2)], sent(fingerprint, 1), 'recognise');
     const { outcome, readout, facts, state, offers } = await result;
     expect(outcome).toEqual({ kind: 'exposed', reason: 'recognised' });
     expect(readout).toMatchObject({ seenElsewhere: 2, seenFromThisTab: 2 });
@@ -163,13 +182,6 @@ describe('collectCanvasFingerprint', () => {
     expect(offers).toBe('recognise');
   });
 
-  it('a count that shrank on the server is not negative', async () => {
-    const { result } = press([seen(1)], sent(fingerprint, 5), 'recognise');
-    const { outcome, readout } = await result;
-    expect(outcome.reason).toBe('only-this-tab');
-    expect(readout?.seenElsewhere).toBe(0);
-  });
-
   it('once recognised, drawing and asking again keep the proof', async () => {
     const proven = { ...sent(fingerprint, 2), recognised: fingerprint };
     const drawn = await press([], proven).result;
@@ -179,7 +191,7 @@ describe('collectCanvasFingerprint', () => {
     expect(drawn.readout?.seenFromThisTab).toBe(2);
 
     browserReturns(PIXELS);
-    const asked = await press([seen(2)], proven, 'recognise').result;
+    const asked = await press([seen(0, 3)], proven, 'recognise').result;
     expect(asked.outcome).toEqual({
       kind: 'exposed',
       reason: 'recognised-earlier',
@@ -199,28 +211,12 @@ describe('collectCanvasFingerprint', () => {
     expect(drawn.state).toEqual(earlier);
 
     browserReturns(PIXELS);
-    const asked = await press([seen(0)], earlier, 'recognise').result;
+    const asked = await press([seen(0, 1)], earlier, 'recognise').result;
     expect(asked.outcome).toEqual({
       kind: 'inconclusive',
       reason: 'only-this-tab',
     });
-    expect(asked.state).toEqual({ ...earlier, ...sent(fingerprint, 1) });
-  });
-
-  it("a count that began anew is not reduced by this tab's older sightings", async () => {
-    const { result } = press(
-      [seen(1, LATER)],
-      sent(fingerprint, 1),
-      'recognise',
-    );
-    const { outcome, readout, state } = await result;
-    expect(outcome).toEqual({ kind: 'exposed', reason: 'recognised' });
-    expect(readout).toMatchObject({ seenElsewhere: 1, seenFromThisTab: 1 });
-    expect(state).toEqual({
-      ...sent(fingerprint, 1),
-      ...sent(fingerprint, 1, LATER),
-      recognised: fingerprint,
-    });
+    expect(asked.state).toEqual({ ...earlier, [fingerprint]: '1' });
   });
 
   it.each([null, 'recognise'])(
@@ -302,13 +298,20 @@ describe('collectCanvasFingerprint', () => {
     ['status 500', { status: 500 }],
     [
       'a malformed answer',
-      { status: 200, body: { seenBefore: 'often', since: SINCE } },
+      { status: 200, body: { seenElsewhere: 'often', fromThisTab: 1 } },
     ],
     [
       'a negative count',
-      { status: 200, body: { seenBefore: -1, since: SINCE } },
+      { status: 200, body: { seenElsewhere: -1, fromThisTab: 1 } },
     ],
-    ['an answer without a start', { status: 200, body: { seenBefore: 1 } }],
+    [
+      'an answer that leaves out this tab',
+      { status: 200, body: { seenElsewhere: 1 } },
+    ],
+    [
+      'an answer in which this tab sent nothing',
+      { status: 200, body: { seenElsewhere: 1, fromThisTab: 0 } },
+    ],
   ])('fails on %s and keeps the state', async (_name, reply) => {
     const given = sent(fingerprint, 1);
     const { outcome, readout, state, offers } = await press(
@@ -322,10 +325,20 @@ describe('collectCanvasFingerprint', () => {
     expect(offers).toBeUndefined();
   });
 
+  it('a lost answer cannot turn into a recognition, because the tab keeps its number', async () => {
+    const given = sent(fingerprint, 1);
+    const lost = await press([new TypeError('offline')], given, 'recognise')
+      .result;
+    browserReturns(PIXELS);
+    const { result, calls } = press([seen(0, 3)], lost.state, 'recognise');
+    expect((await result).outcome.reason).toBe('only-this-tab');
+    expect(calls[0].body).toBe(JSON.stringify({ fingerprint, tab: TAB }));
+  });
+
   it('stops when aborted', async () => {
     const abort = new AbortController();
     abort.abort();
-    const { result } = press([seen(0)], {}, 'recognise', abort.signal);
+    const { result } = press([seen(0, 1)], {}, 'recognise', abort.signal);
     expect((await result).outcome.kind).toBe('failed');
   });
 });

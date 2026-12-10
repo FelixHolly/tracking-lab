@@ -1,3 +1,3 @@
 package com.trackinglab.canvasfingerprint;
 
-record CanvasPicture(String fingerprint) {}
+record CanvasPicture(String fingerprint, String tab) {}

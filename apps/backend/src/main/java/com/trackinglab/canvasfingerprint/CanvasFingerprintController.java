@@ -24,7 +24,7 @@ class CanvasFingerprintController {
 
     @PostMapping
     ResponseEntity<CanvasAnswer> seen(@RequestBody CanvasPicture picture) {
-        return service.seen(picture.fingerprint())
+        return service.seen(picture.fingerprint(), picture.tab())
                 .map(answer ->
                         ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(answer))
                 .orElseGet(() -> ResponseEntity.badRequest().build());
@@ -32,18 +32,8 @@ class CanvasFingerprintController {
 
     @DeleteMapping
     ResponseEntity<Void> forget(
-            @RequestParam(required = false) String fingerprint,
-            @RequestParam(required = false) String since,
-            @RequestParam(required = false) String sightings) {
-        service.forget(fingerprint, number(since), Math.clamp(number(sightings), 0, Integer.MAX_VALUE));
+            @RequestParam(required = false) String fingerprint, @RequestParam(required = false) String tab) {
+        service.forget(fingerprint, tab);
         return ResponseEntity.noContent().build();
-    }
-
-    private static long number(String value) {
-        try {
-            return Long.parseLong(value);
-        } catch (NumberFormatException notANumber) {
-            return 0;
-        }
     }
 }

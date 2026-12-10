@@ -96,10 +96,12 @@ test('no log line holds request data', async ({ page, context, request }) => {
   const asked = page.waitForRequest((sent) => sent.method() === 'POST');
   await draw(page);
   await ask(page, 1);
-  const { fingerprint } = (await asked).postDataJSON() as {
+  const { fingerprint, tab } = (await asked).postDataJSON() as {
     fingerprint: string;
+    tab: string;
   };
   expect(fingerprint).toMatch(/^[0-9a-f]{64}$/);
+  expect(tab).toMatch(/^[A-Za-z0-9_-]{22}$/);
 
   // Requests that servers like to quote in their error logs.
   const marker = randomBytes(9).toString('hex');
@@ -113,7 +115,7 @@ test('no log line holds request data', async ({ page, context, request }) => {
   await request.get(`${HOSTS.tracker}/?ref={${marker}}`);
   await request.post(`${api}/canvas-fingerprint/sightings`, { data: marker });
   await request.delete(
-    `${api}/canvas-fingerprint/sightings?fingerprint=${fingerprint}&sightings=1`,
+    `${api}/canvas-fingerprint/sightings?fingerprint=${fingerprint}&tab=${tab}`,
   );
 
   // Requests the visitor gives up on while the answer is still on its way.
@@ -145,7 +147,7 @@ test('no log line holds request data', async ({ page, context, request }) => {
   expect(logs).not.toContain(token);
   expect(logs).not.toContain(marker);
   expect(logs).not.toContain('/api/experiments/');
-  for (const secret of [...tripRuns, linkNumber, respawned, fingerprint]) {
+  for (const secret of [...tripRuns, linkNumber, respawned, fingerprint, tab]) {
     expect(logs).not.toContain(secret);
   }
   for (const trace of [
@@ -158,6 +160,7 @@ test('no log line holds request data', async ({ page, context, request }) => {
     'fbclid',
     'respawn_id',
     'fingerprint=',
+    'tab=',
   ]) {
     expect(logs, trace).not.toContain(trace);
   }

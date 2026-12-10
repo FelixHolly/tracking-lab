@@ -35,7 +35,10 @@ type Result = ExperimentResult<CanvasFingerprintReadout>;
  */
 export const collectCanvasFingerprint: Collector<
   CanvasFingerprintReadout
-> = async ({ fetch, state, signal, action }) => {
+> = async ({ fetch, state: given, signal, action }) => {
+  // Picked on the first press and kept in this tab, so that the server can tell this tab's
+  // questions from everyone else's. Nothing is sent before the second button.
+  const state = given['tab'] ? given : { ...given, tab: randomNumber() };
   const picture = await drawAndRead();
   if (picture === null) {
     return blocked(state);
@@ -49,7 +52,7 @@ export const collectCanvasFingerprint: Collector<
   try {
     return compared(
       picture,
-      await askServer(picture.first, fetch, signal),
+      await askServer(picture.first, state['tab'], fetch, signal),
       state,
     );
   } catch {
@@ -126,20 +129,21 @@ function imageOf(canvas: HTMLCanvasElement): string | null {
 }
 
 interface Answer {
-  seenBefore: number;
-  since: number;
+  seenElsewhere: number;
+  fromThisTab: number;
 }
 
 /** Only the second button gets here. The code leaves the browser; the picture does not. */
 async function askServer(
   fingerprint: string,
+  tab: string,
   fetcher: typeof fetch,
   signal: AbortSignal,
 ): Promise<Answer> {
   const response = await fetcher(SIGHTINGS, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fingerprint }),
+    body: JSON.stringify({ fingerprint, tab }),
     cache: 'no-store',
     signal,
   });
@@ -150,17 +154,13 @@ async function askServer(
   return answer;
 }
 
-// The server counts every sighting of this picture. What this tab sent itself proves nothing,
-// so only sightings from somewhere else count as being recognised.
+// The server counts every sighting of this picture, per tab. What this tab sent itself proves
+// nothing, so only sightings from somewhere else count as being recognised.
 function compared(
   picture: Picture,
-  { seenBefore, since }: Answer,
+  { seenElsewhere, fromThisTab }: Answer,
   state: TechniqueState,
 ): Result {
-  // The server starts a new count when the old one has run out, so sightings are kept per count.
-  const count = `${picture.first}@${since}`;
-  const own = sightingsIn(state[count]);
-  const seenElsewhere = Math.max(0, seenBefore - own);
   const recognised = seenElsewhere > 0 || state['recognised'] === picture.first;
   return {
     outcome: {
@@ -172,11 +172,11 @@ function compared(
             ? 'recognised-earlier'
             : 'only-this-tab',
     },
-    readout: readoutOf(picture, seenElsewhere, own + 1),
+    readout: readoutOf(picture, seenElsewhere, fromThisTab),
     facts: recognised ? [identifier(picture.first)] : [],
     state: {
       ...state,
-      [count]: String(own + 1),
+      [picture.first]: String(fromThisTab),
       ...(recognised ? { recognised: picture.first } : {}),
     },
     offers: 'recognise',
@@ -245,13 +245,7 @@ function readoutOf(
 }
 
 function ownSightings(fingerprint: string, state: TechniqueState): number {
-  return Object.entries(state)
-    .filter(([count]) => count.startsWith(`${fingerprint}@`))
-    .reduce((sum, [, sightings]) => sum + sightingsIn(sightings), 0);
-}
-
-function sightingsIn(value: string | undefined): number {
-  const sightings = Number(value);
+  const sightings = Number(state[fingerprint]);
   return Number.isInteger(sightings) && sightings > 0 ? sightings : 0;
 }
 
@@ -259,12 +253,21 @@ function isAnswer(value: unknown): value is Answer {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
-  const { seenBefore, since } = value as Record<string, unknown>;
+  const { seenElsewhere, fromThisTab } = value as Record<string, unknown>;
   return (
-    typeof seenBefore === 'number' &&
-    seenBefore >= 0 &&
-    typeof since === 'number'
+    typeof seenElsewhere === 'number' &&
+    seenElsewhere >= 0 &&
+    typeof fromThisTab === 'number' &&
+    fromThisTab >= 1
   );
+}
+
+function randomNumber(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 function identifier(fingerprint: string): DossierFact {

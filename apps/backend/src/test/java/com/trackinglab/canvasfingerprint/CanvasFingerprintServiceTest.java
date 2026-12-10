@@ -19,6 +19,8 @@ class CanvasFingerprintServiceTest {
 
     private static final String PICTURE = "a".repeat(64);
     private static final String OTHER = "0123456789abcdef".repeat(4);
+    private static final String TAB = "A".repeat(22);
+    private static final String OTHER_TAB = "B".repeat(22);
 
     private static final Instant START = Instant.parse("2026-12-09T10:00:00Z");
 
@@ -48,77 +50,115 @@ class CanvasFingerprintServiceTest {
         now = now.plus(time);
     }
 
-    private int seenBefore(String fingerprint) {
-        return service.seen(fingerprint).orElseThrow().seenBefore();
+    private CanvasAnswer ask(String fingerprint, String tab) {
+        return service.seen(fingerprint, tab).orElseThrow();
     }
 
-    private long since(String fingerprint) {
-        return service.seen(fingerprint).orElseThrow().since();
-    }
-
-    @Test
-    void theFirstSightingHasNoneBeforeIt() {
-        assertThat(seenBefore(PICTURE)).isEqualTo(0);
+    private int seenElsewhere(String fingerprint, String tab) {
+        return ask(fingerprint, tab).seenElsewhere();
     }
 
     @Test
-    void eachSightingCountsOneMore() {
-        service.seen(PICTURE);
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
-        assertThat(seenBefore(PICTURE)).isEqualTo(2);
+    void theFirstSightingHasNoneFromElsewhere() {
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(0, 1));
+    }
+
+    @Test
+    void aTabNeverSeesItsOwnSightingsAsFromElsewhere() {
+        ask(PICTURE, TAB);
+        ask(PICTURE, TAB);
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(0, 3));
+    }
+
+    @Test
+    void sightingsOfAnotherTabCountAsFromElsewhere() {
+        ask(PICTURE, TAB);
+        ask(PICTURE, TAB);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(2, 1));
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(1, 3));
     }
 
     @Test
     void twoPicturesAreCountedApart() {
-        service.seen(PICTURE);
-        service.seen(PICTURE);
-        assertThat(seenBefore(OTHER)).isEqualTo(0);
+        ask(PICTURE, TAB);
+        ask(PICTURE, OTHER_TAB);
+        assertThat(ask(OTHER, TAB)).isEqualTo(new CanvasAnswer(0, 1));
     }
 
     @Test
     void theCountEndsSixtyMinutesAfterTheFirstSighting() {
-        service.seen(PICTURE);
+        ask(PICTURE, TAB);
         pass(Duration.ofMinutes(59));
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
+        assertThat(seenElsewhere(PICTURE, OTHER_TAB)).isEqualTo(1);
         pass(Duration.ofMinutes(1));
-        assertThat(seenBefore(PICTURE)).isEqualTo(0);
+        assertThat(seenElsewhere(PICTURE, OTHER_TAB)).isEqualTo(0);
     }
 
     @Test
-    void forgettingSubtractsOnlyTheGivenSightings() {
-        service.seen(PICTURE);
-        service.seen(PICTURE);
-        service.seen(PICTURE);
-        service.forget(PICTURE, START.toEpochMilli(), 2);
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
+    void aTabThatJoinedLateStartsAtOneWhenTheCountBeginsAgain() {
+        ask(PICTURE, TAB);
+        pass(Duration.ofMinutes(30));
+        ask(PICTURE, OTHER_TAB);
+        ask(PICTURE, OTHER_TAB);
+        pass(Duration.ofMinutes(31));
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(0, 1));
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(1, 1));
     }
 
     @Test
-    void forgettingTheLastSightingRemovesTheRecord() {
-        service.seen(PICTURE);
-        service.forget(PICTURE, START.toEpochMilli(), 1);
-        assertThat(seenBefore(PICTURE)).isEqualTo(0);
+    void aTabOfTheNewCountIsRememberedForAsLongAsThatCountRuns() {
+        ask(PICTURE, TAB);
+        pass(Duration.ofMinutes(30));
+        ask(PICTURE, OTHER_TAB);
+        pass(Duration.ofMinutes(31));
+        ask(PICTURE, OTHER_TAB);
+        pass(Duration.ofMinutes(45));
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(0, 2));
     }
 
     @Test
-    void forgettingMoreThanWasSeenRemovesTheRecord() {
-        service.seen(PICTURE);
-        service.forget(PICTURE, START.toEpochMilli(), 50);
-        assertThat(seenBefore(PICTURE)).isEqualTo(0);
+    void forgettingTakesOffOnlyThatTabsSightings() {
+        ask(PICTURE, TAB);
+        ask(PICTURE, TAB);
+        ask(PICTURE, OTHER_TAB);
+        service.forget(PICTURE, TAB);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(0, 2));
+        assertThat(ask(PICTURE, TAB)).isEqualTo(new CanvasAnswer(2, 1));
     }
 
     @Test
-    void forgettingAnUnknownPictureCreatesNothing() {
-        service.forget(PICTURE, START.toEpochMilli(), 1);
-        assertThat(seenBefore(PICTURE)).isEqualTo(0);
+    void forgettingTheLastSightingsLeavesNothing() {
+        ask(PICTURE, TAB);
+        service.forget(PICTURE, TAB);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(0, 1));
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
-    void forgettingLessThanOneSightingChangesNothing(int sightings) {
-        service.seen(PICTURE);
-        service.forget(PICTURE, START.toEpochMilli(), sightings);
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
+    @Test
+    void forgettingTwiceTakesNothingFromOthers() {
+        ask(PICTURE, TAB);
+        ask(PICTURE, OTHER_TAB);
+        service.forget(PICTURE, TAB);
+        service.forget(PICTURE, TAB);
+        assertThat(ask(PICTURE, "C".repeat(22))).isEqualTo(new CanvasAnswer(1, 1));
+    }
+
+    @Test
+    void forgettingAnUnknownTabOrPictureChangesNothing() {
+        ask(PICTURE, TAB);
+        service.forget(PICTURE, OTHER_TAB);
+        service.forget(OTHER, TAB);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(1, 1));
+    }
+
+    @Test
+    void forgettingLeavesACountThatBeganAfterTheTabsLastSighting() {
+        ask(PICTURE, TAB);
+        pass(Duration.ofMinutes(30));
+        ask(PICTURE, OTHER_TAB);
+        pass(Duration.ofMinutes(31));
+        ask(PICTURE, TAB);
+        service.forget(PICTURE, OTHER_TAB);
+        assertThat(ask(PICTURE, "C".repeat(22))).isEqualTo(new CanvasAnswer(1, 1));
     }
 
     @ParameterizedTest
@@ -133,32 +173,19 @@ class CanvasFingerprintServiceTest {
                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
             })
     void rejectsEverythingThatIsNotAFingerprint(String value) {
-        service.seen(PICTURE);
-        assertThat(service.seen(value)).isEmpty();
-        service.forget(value, START.toEpochMilli(), 1);
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
+        ask(PICTURE, TAB);
+        assertThat(service.seen(value, TAB)).isEmpty();
+        service.forget(value, TAB);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(1, 1));
     }
 
-    @Test
-    void everySightingOfARecordNamesTheSameStart() {
-        assertThat(since(PICTURE)).isEqualTo(START.toEpochMilli());
-        pass(Duration.ofMinutes(30));
-        assertThat(since(PICTURE)).isEqualTo(START.toEpochMilli());
-    }
-
-    @Test
-    void aRecordThatBeginsAgainNamesANewStart() {
-        service.seen(PICTURE);
-        pass(Duration.ofMinutes(61));
-        assertThat(since(PICTURE)).isEqualTo(START.plus(Duration.ofMinutes(61)).toEpochMilli());
-    }
-
-    @Test
-    void forgettingLeavesARecordThatBeganLater() {
-        service.seen(PICTURE);
-        pass(Duration.ofMinutes(61));
-        service.seen(PICTURE);
-        service.forget(PICTURE, START.toEpochMilli(), 1);
-        assertThat(seenBefore(PICTURE)).isEqualTo(1);
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "short", "AAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAA!", "AAAAAAAAAAAAAAAAAAAAA\n"})
+    void rejectsEverythingThatIsNotATabNumber(String value) {
+        ask(PICTURE, TAB);
+        assertThat(service.seen(PICTURE, value)).isEmpty();
+        service.forget(PICTURE, value);
+        assertThat(ask(PICTURE, OTHER_TAB)).isEqualTo(new CanvasAnswer(1, 1));
     }
 }
