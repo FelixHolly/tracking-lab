@@ -27,6 +27,10 @@ Eight experiments in three parts:
 
 The site is available in English and German.
 
+Next to the experiments there is an about page with the rules below, and a privacy page. The
+privacy page lists what every button does, built from the same lines the button itself shows,
+so the two cannot drift apart (`apps/frontend-e2e/src/site-pages.spec.ts`).
+
 ## A tracking demo must not track
 
 The site holds itself to nine rules. Each one is enforced by a test, so breaking a rule fails
