@@ -90,7 +90,7 @@ export const COOKIE_RESPAWNING_CONTENT_EN = {
     'delete-cookie': {
       label: 'Delete the cookie',
       disclosure:
-        "Deletes this experiment's cookie from your browser and looks whether the copies are still there. The copies stay. Nothing is sent.",
+        "Deletes this experiment's cookie from your browser and checks whether the copies are still there. The copies stay. Nothing is sent.",
     },
   },
   labels: {

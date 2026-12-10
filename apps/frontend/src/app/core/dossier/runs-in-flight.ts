@@ -1,9 +1,18 @@
 import { Injectable } from '@angular/core';
 
-/** The experiment runs that have started and not yet ended, so that forgetting can wait for them. */
 @Injectable({ providedIn: 'root' })
 export class RunsInFlight {
   private readonly running = new Set<Promise<unknown>>();
+  private waitingToForget = 0;
+
+  get idle(): boolean {
+    return this.running.size === 0;
+  }
+
+  /** True while "forget everything" waits for the runs, which must then not start a trip. */
+  get forgetting(): boolean {
+    return this.waitingToForget > 0;
+  }
 
   track<T>(run: Promise<T>): Promise<T> {
     this.running.add(run);
@@ -12,11 +21,18 @@ export class RunsInFlight {
     return run;
   }
 
-  get idle(): boolean {
-    return this.running.size === 0;
+  async settled(): Promise<void> {
+    while (!this.idle) {
+      await Promise.allSettled([...this.running]);
+    }
   }
 
-  async settled(): Promise<void> {
-    await Promise.allSettled([...this.running]);
+  async settledForForgetting(): Promise<void> {
+    this.waitingToForget++;
+    try {
+      await this.settled();
+    } finally {
+      this.waitingToForget--;
+    }
   }
 }

@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export interface ProseSection {
   heading: string;
   paragraphs: readonly string[];
-  /** A numbered list below the paragraphs, for content that is counted. */
   numbered?: readonly string[];
   link?: { label: string; url: string };
 }

@@ -66,7 +66,13 @@ export class ExperimentRunner {
 
   protected readonly text = this.localeService.text;
   protected readonly interactive = signal(false);
-  protected readonly running = signal(false);
+  // Null stands for the run button, a name for the further step that was pressed.
+  private readonly pressed = signal<{ action: string | null } | null>(null);
+  protected readonly running = computed(() => this.pressed() !== null);
+  protected readonly runBusy = computed(() => this.pressed()?.action === null);
+  protected readonly furtherBusy = computed(
+    () => typeof this.pressed()?.action === 'string',
+  );
 
   // The router reuses this component from one technique to the next; a result belongs to one of them.
   private readonly shownRun = linkedSignal<TechniqueId, ShownRun | null>({
@@ -156,7 +162,7 @@ export class ExperimentRunner {
     if (this.running()) {
       return Promise.resolve();
     }
-    this.running.set(true);
+    this.pressed.set({ action });
     return this.runsInFlight.track(this.perform(returnedRun, action));
   }
 
@@ -187,7 +193,10 @@ export class ExperimentRunner {
       }
       if (result.continueAt !== undefined) {
         this.dossier.holdRun(id, result.state);
-        this.leavePage(result.continueAt);
+        // Held but not started: forgetting takes the run off the server in a moment.
+        if (!this.runsInFlight.forgetting) {
+          this.leavePage(result.continueAt);
+        }
         return;
       }
       if (returnedRun !== null && result.outcome.kind !== 'failed') {
@@ -208,7 +217,7 @@ export class ExperimentRunner {
       }
     } finally {
       clearTimeout(timer);
-      this.running.set(false);
+      this.pressed.set(null);
       // The pressed button is about to leave the page; focus must not be left on nothing.
       if (
         action !== null &&

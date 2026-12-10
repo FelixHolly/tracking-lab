@@ -121,7 +121,7 @@ export const UI_TEXT_DE = {
   },
   pages: {
     navigation: 'Über diese Website',
-    about: 'Über die Website',
+    about: 'Über diese Website',
     privacy: 'Datenschutz',
     source: 'Quellcode',
   },

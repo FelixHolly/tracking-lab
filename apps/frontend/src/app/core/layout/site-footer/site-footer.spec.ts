@@ -39,9 +39,17 @@ describe('SiteFooter', () => {
     ]);
   });
 
+  it('marks the link of the page the visitor is on', async () => {
+    const footer = await render('/en/privacy');
+    const current = [...footer.querySelectorAll('nav a')].map((link) =>
+      link.getAttribute('aria-current'),
+    );
+    expect(current).toEqual([null, 'page', null]);
+  });
+
   it('keeps the language of the page', async () => {
     expect(links(await render('/de/lab'))).toEqual([
-      ['Über die Website', '/de/about'],
+      ['Über diese Website', '/de/about'],
       ['Datenschutz', '/de/privacy'],
       ['Quellcode', SOURCE_URL],
     ]);

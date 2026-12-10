@@ -18,15 +18,15 @@ export const ABOUT_CONTENT_EN = {
         'The site holds itself to nine rules. Each one is checked by an automated test, so a change that breaks a rule fails the build.',
       ],
       numbered: [
-        'Before you press a button, a page sets no cookie, stores nothing and calls nothing in the background.',
+        'Before you press a button, a page sets no cookie, stores nothing and contacts no service in the background.',
         'A press does only what the box next to the button says. A second button has its own box.',
         'Nothing about visitors is written to disk: no database, no access log.',
         "In the server's memory, anything that came from a visitor is held only as a keyed hash. The key is new every time the server starts.",
         'Every record on the server is deleted at most 60 minutes after it was created. Coming back does not extend that.',
-        'No visitor data goes to anyone else: no analytics, no content network, no hosted fonts, no lookup services.',
-        '"Forget everything now" deletes the server\'s records at once and clears what the experiments stored in your browser.',
+        'No visitor data goes to anyone else: no analytics, no content network, no font services, no lookup services.',
+        '"Forget everything now" deletes the server\'s records at once and clears what the experiments stored for this site in your browser.',
         'The code you are shown is the code that ran. It is read from the source files when the site is built.',
-        'The news site, the shop and the tracker do nothing unless a visitor started an experiment in the lab.',
+        'The news site, the shop and the tracker do nothing for a visitor who did not start an experiment in the lab.',
       ],
     },
     {
@@ -39,7 +39,7 @@ export const ABOUT_CONTENT_EN = {
     {
       heading: 'Where the claims come from',
       paragraphs: [
-        'When a step says how common a technique is, it names the source and the date it was read. You find them in the section "Who uses this" on each step.',
+        'When a step says how common a technique is, it names the source and the date it was read. You will find them in the section "Who uses this" on each step.',
       ],
     },
     {

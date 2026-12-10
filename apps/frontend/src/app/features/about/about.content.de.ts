@@ -15,18 +15,18 @@ export const ABOUT_CONTENT_DE = {
     {
       heading: 'Eine Tracking-Demo darf nicht tracken',
       paragraphs: [
-        'Die Website hält sich an neun Regeln. Jede wird von einem automatischen Test geprüft. Eine Änderung, die eine Regel bricht, lässt den Bau der Website scheitern.',
+        'Die Website hält sich an neun Regeln. Jede wird von einem automatischen Test geprüft. Eine Änderung, die eine Regel bricht, besteht die Tests nicht.',
       ],
       numbered: [
-        'Bevor du einen Knopf drückst, setzt eine Seite kein Cookie, speichert nichts und ruft im Hintergrund nichts auf.',
-        'Ein Druck auf den Knopf tut nur, was im Kasten neben dem Knopf steht. Ein zweiter Knopf hat seinen eigenen Kasten.',
+        'Bevor du einen Knopf drückst, setzt eine Seite kein Cookie, speichert nichts und kontaktiert im Hintergrund keinen Dienst.',
+        'Ein Knopfdruck bewirkt nur, was im Kasten neben dem Knopf steht. Ein zweiter Knopf hat seinen eigenen Kasten.',
         'Über Besucher wird nichts auf die Festplatte geschrieben: keine Datenbank, kein Zugriffsprotokoll.',
         'Im Arbeitsspeicher des Servers liegt alles, was von einem Besucher stammt, nur als Hash mit Schlüssel vor. Der Schlüssel ist bei jedem Start des Servers neu.',
         'Jeder Eintrag auf dem Server wird spätestens 60 Minuten nach seiner Entstehung gelöscht. Ein erneuter Besuch verlängert das nicht.',
-        'Keine Besucherdaten gehen an andere: keine Analyse-Dienste, kein Content-Netzwerk, keine fremden Schriften, keine Abfragedienste.',
-        '„Jetzt alles vergessen“ löscht die Einträge auf dem Server sofort und entfernt, was die Experimente in deinem Browser gespeichert haben.',
-        'Der Code, den du siehst, ist der Code, der gelaufen ist. Er wird beim Bauen der Website aus den Quelldateien gelesen.',
-        'Die Nachrichtenseite, der Shop und der Tracker tun nichts, solange kein Besucher im Labor ein Experiment gestartet hat.',
+        'Keine Besucherdaten gehen an andere: keine Analyse-Dienste, kein Content-Netzwerk, keine Schriftdienste, keine Abfragedienste.',
+        '„Jetzt alles vergessen“ löscht die Einträge auf dem Server sofort und entfernt, was die Experimente für diese Website in deinem Browser gespeichert haben.',
+        'Der Code, den du siehst, ist der Code, der gelaufen ist. Er wird beim Erstellen der Website aus den Quelldateien gelesen.',
+        'Die Nachrichtenseite, der Shop und der Tracker tun nichts für Besucher, die im Labor kein Experiment gestartet haben.',
       ],
     },
     {

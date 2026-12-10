@@ -33,7 +33,9 @@ describe('AboutPage', () => {
     const rules = about.querySelectorAll('ol > li');
     expect(rules.length).toBe(9);
     expect(rules[0].textContent).toContain('Before you press a button');
-    expect(rules[8].textContent).toContain('the tracker do nothing');
+    expect(rules[8].textContent).toContain(
+      'the tracker do nothing for a visitor',
+    );
   });
 
   it('links the source code', async () => {

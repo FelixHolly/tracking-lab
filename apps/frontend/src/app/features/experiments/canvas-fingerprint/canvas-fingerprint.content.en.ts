@@ -37,7 +37,7 @@ export const CANVAS_FINGERPRINT_CONTENT_EN = {
       headline:
         'Recognised earlier in this tab. This time our server saw the picture only from this tab.',
       explanation:
-        'The other sighting has run out since or was forgotten there. Being recognised once is enough to show it: this picture can serve as a number for your device.',
+        'The other sighting has since expired, or was forgotten in the other window. Being recognised once is enough to show it: this picture can serve as a number for your device.',
     },
     'only-this-tab': {
       headline:

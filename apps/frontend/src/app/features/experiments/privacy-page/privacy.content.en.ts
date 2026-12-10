@@ -7,7 +7,7 @@ export const PRIVACY_CONTENT_EN = {
     heading: 'Before you press anything',
     paragraphs: [
       'To send you a page, our server receives what every web server receives: your IP address and the headers your browser sends along. It uses them to answer the request and writes no log of it.',
-      'Until you press a button, a page sets no cookie, stores nothing in your browser and calls nothing in the background. There is no analytics and no advertising, and nothing is loaded from other companies. Even the fonts come from our own server.',
+      'Until you press a button, a page sets no cookie, stores nothing in your browser and contacts no service in the background. There is no analytics and no advertising, and nothing is loaded from other companies. Even the fonts come from our own server.',
     ],
   },
   experiments: {
@@ -21,15 +21,16 @@ export const PRIVACY_CONTENT_EN = {
       heading: 'What our server keeps',
       paragraphs: [
         'Our server has no database and writes nothing about visitors to disk. What an experiment needs is held in memory for at most 60 minutes from the moment it was created. Coming back does not extend that time.',
-        'Anything that came from you, such as an identifier or the code of a picture, is held only as a keyed hash. That is a scrambled form of the value, made with a key that exists only in memory and is new every time the server starts. The value itself is not kept.',
+        'Anything that came from you, such as an identifier or the code of a picture, is held only as a keyed hash. That is a stand-in computed from the value with a secret key. The key exists only in memory and is new every time the server starts. The value itself is not kept.',
+        'To stop abuse, the server also counts the requests per address for one minute, again only as a keyed hash.',
       ],
     },
     {
       heading: 'What stays in your browser',
       paragraphs: [
-        'Your dossier is kept in this tab only. It is gone when you close the tab.',
-        'Some experiments put a cookie or a stored value in your browser, because that is the technique they show. The list above names each of them. Their cookies expire after at most 60 minutes.',
-        'Once an experiment has run, the button "Forget everything now" appears at the foot of every page. It deletes what the experiments stored in your browser and the records on our server at once.',
+        'Your dossier is kept in this tab only. It is gone once the tab is closed for good.',
+        'Some experiments put a cookie or a stored value in your browser, because that is the technique they show. The list above names each of them. Their cookies expire after at most 60 minutes. Stored values have no expiry date of their own, so the experiments ignore them after an hour.',
+        'Once an experiment has run, the button "Forget everything now" appears at the foot of every page. It deletes the records on our server at once, and what the experiments stored for this site in your browser. It cannot reach two things: cookies set by the news site, the shop and the tracker, and the small file that step 6 leaves in the cache of your browser. Without the records on our server they mean nothing, and the cookies expire within the hour.',
       ],
     },
     {

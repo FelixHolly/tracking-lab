@@ -387,6 +387,26 @@ describe('ExperimentRunner', () => {
       await settle();
     }
 
+    it('shows only the pressed button as busy', async () => {
+      const pending = deferred<ExperimentResult<unknown>>();
+      let runs = 0;
+      const host = await render(
+        entryWith(() =>
+          runs++ === 0 ? Promise.resolve(OFFERING) : pending.promise,
+        ),
+        { content: CONTENT },
+      );
+      await press(host);
+      further(host)?.click();
+      await settle();
+      expect(further(host)?.getAttribute('aria-busy')).toBe('true');
+      expect(button(host).getAttribute('aria-busy')).toBeNull();
+
+      pending.resolve(OFFERING);
+      await settle();
+      expect(further(host)?.getAttribute('aria-busy')).toBeNull();
+    });
+
     it('shows its button with the disclosure above it', async () => {
       const host = await render(
         entryWith(async () => OFFERING),
@@ -605,6 +625,20 @@ describe('ExperimentRunner', () => {
       sessionStorage.setItem('held-runs', JSON.stringify({ etag: { run } }));
     const returned = (entry: RegistryEntry, run: string) =>
       render(entry, { returnedRun: run }, `/en/lab/etag?run=${run}&x=1`);
+
+    it('does not leave while the visitor is forgetting, and keeps the run for the cleanup', async () => {
+      const pending = deferred<ExperimentResult<unknown>>();
+      const host = await render(entryWith(() => pending.promise));
+      button(host).click();
+      await settle();
+      const forgetting = TestBed.inject(RunsInFlight).settledForForgetting();
+      pending.resolve(LEAVING);
+      await forgetting;
+      expect(left).toEqual([]);
+      expect(TestBed.inject(DossierStore).heldRun('etag')).toEqual({
+        run: RUN,
+      });
+    });
 
     it('leaves for a trip', async () => {
       const host = await render(entryWith(async () => LEAVING));

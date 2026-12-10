@@ -85,8 +85,21 @@ describe('PrivacyPage', () => {
 
   it('says how long the server keeps a record and in what form', async () => {
     const page = await open('/en/privacy');
-    expect(page.textContent).toContain('at most 60 minutes');
-    expect(page.textContent).toContain('keyed hash');
+    const kept = [...page.querySelectorAll('app-prose-section')].find(
+      (section) =>
+        section.querySelector('h2')?.textContent === 'What our server keeps',
+    );
+    expect(kept?.textContent).toContain('at most 60 minutes');
+    expect(kept?.textContent).toContain('keyed hash');
+    expect(kept?.textContent).toContain('counts the requests per address');
+  });
+
+  it('names what forgetting cannot reach', async () => {
+    const page = await open('/en/privacy');
+    expect(page.textContent).toContain('It cannot reach two things');
+    expect(page.textContent).toContain(
+      'cookies set by the news site, the shop and the tracker',
+    );
   });
 
   it('is written in German too', async () => {

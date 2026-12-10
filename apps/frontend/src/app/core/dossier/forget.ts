@@ -25,8 +25,9 @@ export class ForgetService {
   /** Resolves to the techniques whose records, on the server or in the browser, could not be confirmed as deleted. */
   async forgetEverything(): Promise<readonly TechniqueId[]> {
     // A run that ended after this would write what the visitor has just asked to be forgotten.
+    // With nothing in flight there is no wait at all, so the browser is emptied in the same instant.
     if (!this.runsInFlight.idle) {
-      await this.runsInFlight.settled();
+      await this.runsInFlight.settledForForgetting();
     }
     const known = [
       ...this.dossier.entries(),

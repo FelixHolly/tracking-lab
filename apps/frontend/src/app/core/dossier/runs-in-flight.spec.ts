@@ -43,9 +43,33 @@ describe('RunsInFlight', () => {
     expect(settled).toBe(true);
   });
 
-  it('does not wait for a run that ended earlier', async () => {
+  it('waits for a run that started while it was waiting', async () => {
     const runs = TestBed.inject(RunsInFlight);
-    await runs.track(Promise.resolve());
-    await expect(runs.settled()).resolves.toBeUndefined();
+    let endFirst!: () => void;
+    let endSecond!: () => void;
+    void runs.track(new Promise<void>((done) => (endFirst = done)));
+    let settled = false;
+    const waiting = runs.settled().then(() => (settled = true));
+    void runs.track(new Promise<void>((done) => (endSecond = done)));
+
+    endFirst();
+    await new Promise((done) => setTimeout(done));
+    expect(settled).toBe(false);
+
+    endSecond();
+    await waiting;
+    expect(settled).toBe(true);
+  });
+
+  it('says that the visitor is forgetting only while that waits for the runs', async () => {
+    const runs = TestBed.inject(RunsInFlight);
+    let end!: () => void;
+    void runs.track(new Promise<void>((done) => (end = done)));
+    expect(runs.forgetting).toBe(false);
+    const waiting = runs.settledForForgetting();
+    expect(runs.forgetting).toBe(true);
+    end();
+    await waiting;
+    expect(runs.forgetting).toBe(false);
   });
 });

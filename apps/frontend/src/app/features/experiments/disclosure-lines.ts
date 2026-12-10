@@ -1,7 +1,6 @@
 import { UiText } from '../../core/i18n/ui-text.model';
 import { ExperimentContent, ExperimentDefinition } from './experiment.model';
 
-/** What a press of the run button does, as shown next to the button and on the privacy page. */
 export function disclosureLines(
   definition: ExperimentDefinition,
   content: ExperimentContent,

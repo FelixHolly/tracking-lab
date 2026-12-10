@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SOURCE_URL } from '../../config/site';
 import { ForgetButton } from '../../dossier/forget-button/forget-button';
 import { LocaleService } from '../../i18n/locale.service';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [ForgetButton, RouterLink],
+  imports: [ForgetButton, RouterLink, RouterLinkActive],
   templateUrl: './site-footer.html',
   styleUrl: './site-footer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

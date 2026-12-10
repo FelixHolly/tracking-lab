@@ -64,6 +64,23 @@ describe('ForgetButton', () => {
     }
   });
 
+  it('leaves focus alone when the visitor has moved on meanwhile', async () => {
+    seedDossier(ETAG_ENTRY);
+    const host = await render(async () => undefined);
+    const elsewhere = document.createElement('button');
+    document.body.append(host, elsewhere);
+    try {
+      host.querySelector('button')?.click();
+      elsewhere.focus();
+      await new Promise((done) => setTimeout(done));
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(elsewhere);
+    } finally {
+      host.remove();
+      elsewhere.remove();
+    }
+  });
+
   it('says so when a deletion could not be confirmed', async () => {
     seedDossier(ETAG_ENTRY);
     const host = await render(async () => {

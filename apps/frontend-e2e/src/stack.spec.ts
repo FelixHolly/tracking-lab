@@ -135,8 +135,23 @@ test('a page is asked for again, a file named after its content is kept', async 
     );
   }
 
+  const font = /[\w-]+-[\w-]{8}\.woff2/.exec(
+    await (await request.get(`${HOSTS.lab}/${files[1]}`)).text(),
+  )?.[0];
+  expect(font).toBeDefined();
+  const fontResponse = await request.get(`${HOSTS.lab}/media/${font}`);
+  expect(fontResponse.headers()['cache-control']).toContain('immutable');
+
   const icon = await request.get(`${HOSTS.lab}/favicon.ico`);
   expect(icon.headers()['cache-control']).toBe('no-cache');
+});
+
+test('a file that is not there is never kept, whatever its name', async ({
+  request,
+}) => {
+  const response = await request.get(`${HOSTS.lab}/chunk-AAAAAAAA.js`);
+  expect(response.status()).toBe(404);
+  expect(response.headers()['cache-control']).toBe('no-cache');
 });
 
 test('the api answers are left as the experiments set them', async ({
@@ -145,5 +160,5 @@ test('the api answers are left as the experiments set them', async ({
   const response = await request.get(
     `${HOSTS.lab}/api/experiments/request-data`,
   );
-  expect(response.headers()['cache-control'] ?? '').not.toContain('immutable');
+  expect(response.headers()['cache-control']).toBe('no-store');
 });

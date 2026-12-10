@@ -38,7 +38,7 @@ export const CANVAS_FINGERPRINT_CONTENT_DE = {
       headline:
         'In diesem Tab schon einmal wiedererkannt. Dieses Mal hat unser Server das Bild nur aus diesem Tab gesehen.',
       explanation:
-        'Die andere Sichtung ist inzwischen abgelaufen oder wurde dort vergessen. Einmal wiedererkannt zu werden genügt als Beweis: Dieses Bild kann als Nummer für dein Gerät dienen.',
+        'Die andere Sichtung ist inzwischen abgelaufen oder wurde im anderen Fenster vergessen. Einmal wiedererkannt zu werden genügt als Beweis: Dieses Bild kann als Nummer für dein Gerät dienen.',
     },
     'only-this-tab': {
       headline:

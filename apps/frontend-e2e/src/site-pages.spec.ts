@@ -23,7 +23,7 @@ test('the footer leads to the pages about the site', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'About this site' }),
   ).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(9);
+  await expect(page.locator('main ol > li')).toHaveCount(9);
 
   await footer.getByRole('link', { name: 'Privacy' }).click();
   await expect(

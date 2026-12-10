@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   inject,
@@ -23,6 +24,8 @@ type Forgotten = 'done' | 'partial';
 export class ForgetButton {
   private readonly dossier = inject(DossierStore);
   private readonly forgetService = inject(ForgetService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly message =
     viewChild.required<ElementRef<HTMLElement>>('message');
 
@@ -49,11 +52,24 @@ export class ForgetButton {
       const failed = await this.forgetService.forgetEverything();
       this.leftovers.set(false);
       this.forgotten.set(failed.length > 0 ? 'partial' : 'done');
-      // The button is about to leave the page; focus must not be left on nothing.
-      this.message().nativeElement.focus();
+      this.moveFocusToMessage();
     } finally {
       this.busy.set(false);
     }
+  }
+
+  // The button leaves the page, and focus must not be left on nothing. A visitor who has moved on keeps theirs.
+  private moveFocusToMessage(): void {
+    const focused = document.activeElement;
+    if (
+      focused !== document.body &&
+      !this.host.nativeElement.contains(focused)
+    ) {
+      return;
+    }
+    afterNextRender(() => this.message().nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 }
 

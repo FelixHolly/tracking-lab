@@ -12,7 +12,7 @@
   class="button"
   type="button"
   [disabled]="!interactive()"
-  [attr.aria-busy]="running() ? 'true' : null"
+  [attr.aria-busy]="runBusy() ? 'true' : null"
   (click)="run()"
 >
   {{ label() }}
@@ -53,7 +53,7 @@
       class="button quiet"
       type="button"
       aria-describedby="further-disclosure"
-      [attr.aria-busy]="running() ? 'true' : null"
+      [attr.aria-busy]="furtherBusy() ? 'true' : null"
       (click)="run(null, offered.name)"
     >
       {{ offered.label }}

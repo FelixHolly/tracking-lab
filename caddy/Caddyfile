@@ -64,6 +64,8 @@
 
 	handle_errors {
 		root * /srv/lab
+		# An error must not inherit the year of a file name that looks hashed
+		header Cache-Control no-cache
 		@german path /de /de/*
 		rewrite @german /de/not-found/index.html
 		rewrite * /en/not-found/index.html
