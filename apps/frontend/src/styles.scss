@@ -131,9 +131,35 @@ pre {
     background: transparent;
     color: var(--accent);
   }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+
+    &::after {
+      content: '';
+      display: inline-block;
+      inline-size: 0.8em;
+      block-size: 0.8em;
+      margin-inline-start: 0.6em;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      vertical-align: -0.08em;
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .button[aria-busy='true']::after {
+    animation: turn 0.8s linear infinite;
+  }
+
   html {
     scroll-behavior: smooth;
   }
