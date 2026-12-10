@@ -114,3 +114,36 @@ test("the tracker's own pages may load nothing", async ({ request }) => {
     "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
   );
 });
+
+test('a page is asked for again, a file named after its content is kept', async ({
+  request,
+}) => {
+  const page = await request.get(`${HOSTS.lab}/en/`);
+  expect(page.headers()['cache-control']).toBe('no-cache');
+
+  const html = await page.text();
+  const files = [
+    /src="(main-[\w-]{8}\.js)"/.exec(html)?.[1],
+    /href="(styles-[\w-]{8}\.css)"/.exec(html)?.[1],
+  ];
+  for (const file of files) {
+    expect(file).toBeDefined();
+    const response = await request.get(`${HOSTS.lab}/${file}`);
+    expect(response.status(), file).toBe(200);
+    expect(response.headers()['cache-control'], file).toBe(
+      'public, max-age=31536000, immutable',
+    );
+  }
+
+  const icon = await request.get(`${HOSTS.lab}/favicon.ico`);
+  expect(icon.headers()['cache-control']).toBe('no-cache');
+});
+
+test('the api answers are left as the experiments set them', async ({
+  request,
+}) => {
+  const response = await request.get(
+    `${HOSTS.lab}/api/experiments/request-data`,
+  );
+  expect(response.headers()['cache-control'] ?? '').not.toContain('immutable');
+});
