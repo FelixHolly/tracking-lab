@@ -54,6 +54,7 @@ export interface UiText {
   };
   facts: Record<FactKey, string>;
   forget: { button: string; done: string; partial: string };
+  pages: { navigation: string; about: string; privacy: string; source: string };
 }
 
 export function fill(

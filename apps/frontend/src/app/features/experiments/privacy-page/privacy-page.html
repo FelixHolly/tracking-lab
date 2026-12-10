@@ -1,0 +1,26 @@
+<h1>{{ page().content.title }}</h1>
+<p class="lead">{{ page().content.lead }}</p>
+
+<app-prose-section [section]="page().content.before" />
+
+<h2>{{ page().content.experiments.heading }}</h2>
+<p>{{ page().content.experiments.intro }}</p>
+@for (experiment of page().experiments; track experiment.id) {
+<section class="experiment">
+  <h3>
+    <a [routerLink]="['/', locale(), 'lab', experiment.id]"
+      >{{ experiment.title }}</a
+    >
+  </h3>
+  <ul class="run-box">
+    @for (line of experiment.lines; track line) {
+    <li>{{ line }}</li>
+    }
+  </ul>
+  @for (further of experiment.further; track further.button) {
+  <p class="further">{{ further.button }} {{ further.disclosure }}</p>
+  }
+</section>
+} @for (section of page().content.after; track section.heading) {
+<app-prose-section [section]="section" />
+}

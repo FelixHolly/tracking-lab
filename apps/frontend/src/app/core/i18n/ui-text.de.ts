@@ -119,4 +119,10 @@ export const UI_TEXT_DE = {
     partial:
       'Aus diesem Browser entfernt. Unser Server war nicht erreichbar, seine Einträge verfallen von selbst innerhalb von 60 Minuten.',
   },
+  pages: {
+    navigation: 'Über diese Website',
+    about: 'Über die Website',
+    privacy: 'Datenschutz',
+    source: 'Quellcode',
+  },
 } satisfies UiText;

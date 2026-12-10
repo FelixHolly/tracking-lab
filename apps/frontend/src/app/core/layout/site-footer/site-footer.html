@@ -1,4 +1,9 @@
 <footer class="site-footer">
   <p>{{ text().dossier.note }}</p>
   <app-forget-button />
+  <nav [attr.aria-label]="text().pages.navigation">
+    <a [routerLink]="['/', locale(), 'about']">{{ text().pages.about }}</a>
+    <a [routerLink]="['/', locale(), 'privacy']">{{ text().pages.privacy }}</a>
+    <a [href]="sourceUrl" rel="noreferrer">{{ text().pages.source }}</a>
+  </nav>
 </footer>

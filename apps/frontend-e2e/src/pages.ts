@@ -12,6 +12,8 @@ const PATHS = [
   '/lab/link-decoration',
   '/lab/request-data',
   '/dossier',
+  '/about',
+  '/privacy',
   '/nope',
 ] as const;
 

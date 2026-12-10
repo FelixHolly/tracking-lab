@@ -119,4 +119,10 @@ export const UI_TEXT_EN = {
     partial:
       'Removed from this browser. Our server could not be reached, so its records expire on their own within 60 minutes.',
   },
+  pages: {
+    navigation: 'About this site',
+    about: 'About',
+    privacy: 'Privacy',
+    source: 'Source code',
+  },
 } satisfies UiText;

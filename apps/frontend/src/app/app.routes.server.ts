@@ -31,6 +31,16 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: everyExperiment,
   },
   {
+    path: ':lang/about',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: everyLocale,
+  },
+  {
+    path: ':lang/privacy',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: everyLocale,
+  },
+  {
     path: ':lang/not-found',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: everyLocale,

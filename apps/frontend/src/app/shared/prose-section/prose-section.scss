@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+ol {
+  margin: 0 0 var(--space-4);
+  padding-inline-start: 1.6em;
+}
+
+li {
+  margin-block-end: var(--space-2);
+
+  &::marker {
+    color: var(--muted);
+  }
+}

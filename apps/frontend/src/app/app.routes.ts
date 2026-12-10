@@ -27,6 +27,11 @@ export const appRoutes: Route[] = [
             (m) => m.dossierRoutes,
           ),
       },
+      {
+        path: 'about',
+        loadChildren: () =>
+          import('./features/about/about.routes').then((m) => m.aboutRoutes),
+      },
       { path: 'not-found', loadComponent: notFound },
       { path: '**', loadComponent: notFound },
     ],
