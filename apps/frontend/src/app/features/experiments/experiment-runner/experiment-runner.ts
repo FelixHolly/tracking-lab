@@ -17,6 +17,7 @@ import { DossierStore } from '../../../core/dossier/dossier-store';
 import { FORMAT_LOCALE } from '../../../core/i18n/locale';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { TechniqueId } from '../../../core/techniques/technique-id';
+import { disclosureLines } from '../disclosure-lines';
 import {
   ExperimentContent,
   ExperimentResult,
@@ -76,15 +77,9 @@ export class ExperimentRunner {
     () => this.result()?.outcome.kind ?? null,
   );
 
-  protected readonly disclosureLines = computed(() => {
-    const { storesOnServer, leavesLabDomain } =
-      this.entry().definition.disclosure;
-    return [
-      ...this.content().disclosure,
-      ...(storesOnServer ? [this.text().serverKeeps] : []),
-      ...(leavesLabDomain ? [] : [this.text().staysOnSite]),
-    ];
-  });
+  protected readonly disclosureLines = computed(() =>
+    disclosureLines(this.entry().definition, this.content(), this.text()),
+  );
 
   protected readonly label = computed(() => {
     const kind = this.outcomeKind();
