@@ -23,6 +23,20 @@ describe('forgetCanvasFingerprint', () => {
     ]);
   });
 
+  it('leaves a sighting alone that the server may never have counted', async () => {
+    const scripted = scriptedFetch([{ status: 204 }]);
+    await forgetCanvasFingerprint(
+      {
+        [`${PICTURE}@${SINCE}`]: '1',
+        unanswered: `${PICTURE}@${SINCE + 5}@2`,
+      },
+      scripted.fetch,
+    );
+    expect(scripted.calls.map((call) => call.url)).toEqual([
+      `${SIGHTINGS}?fingerprint=${PICTURE}&since=${SINCE}&sightings=1`,
+    ]);
+  });
+
   it('forgets every picture and every count this tab sent to', async () => {
     const scripted = scriptedFetch([
       { status: 204 },

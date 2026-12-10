@@ -93,18 +93,21 @@ async function visit(state: TechniqueState): Promise<Result> {
   const copies = await storesWithACopy();
 
   if (!cookieKept) {
-    return copies.length === 0
-      ? stopped(
-          'nothing-kept',
-          'storage-refused',
-          {},
-          {
-            jar: [{ moment: 'now', cookie: null }],
-            copies,
-            restoredFrom: null,
-          },
-        )
-      : cookieRefused(copies);
+    if (copies.length === 0) {
+      return stopped(
+        'nothing-kept',
+        'storage-refused',
+        {},
+        {
+          jar: [{ moment: 'now', cookie: null }],
+          copies,
+          restoredFrom: null,
+        },
+      );
+    }
+    // A copy left behind would later "bring back" a cookie that never existed.
+    await eraseCopies();
+    return cookieRefused([]);
   }
   const now = { moment: 'now', cookie: line(fresh.id) } as const;
   if (copies.length === 0) {
@@ -218,6 +221,29 @@ async function writeCopies(copy: Copy): Promise<void> {
     }
   } catch {
     // No database either.
+  }
+}
+
+async function eraseCopies(): Promise<void> {
+  try {
+    localStorage.removeItem(COPIES);
+  } catch {
+    // No storage, no copy.
+  }
+  try {
+    const database = await openDatabase();
+    try {
+      await answer(
+        database
+          .transaction('kept', 'readwrite')
+          .objectStore('kept')
+          .delete('id'),
+      );
+    } finally {
+      database.close();
+    }
+  } catch {
+    // No database, no copy.
   }
 }
 

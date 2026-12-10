@@ -407,6 +407,23 @@ describe('collectCookieRespawning', () => {
     expect(offers).toBeUndefined();
   });
 
+  it('keeps no copy of a number whose cookie was refused', async () => {
+    cookieWrites.mockImplementation(() => undefined);
+    const { readout } = await press();
+    expect(readout?.copies).toEqual([]);
+    expect(inStorage()).toBeNull();
+    expect(await inDatabase()).toBeNull();
+  });
+
+  it('does not call a cookie back that never existed', async () => {
+    cookieWrites.mockImplementation(() => undefined);
+    const refused = await press();
+    cookieWrites.mockRestore();
+    const { outcome, readout } = await press(refused.state);
+    expect(outcome.reason).toBe('stored');
+    expect(readout?.restoredFrom).toBeNull();
+  });
+
   it('a cookie that cannot be brought back is inconclusive', async () => {
     const first = await press();
     emptyJar();

@@ -120,22 +120,27 @@ test.describe('the canvas fingerprint experiment', () => {
     await other.context().close();
   });
 
-  test("this engine's own picture is recognised across windows", async ({
-    page,
-    browser,
-    baseURL,
-  }, testInfo) => {
-    await draw(page);
-    await ask(page, 1);
-    const other = await otherWindow(browser, baseURL);
-    await draw(other);
-    await ask(other, 1);
-    await expect(runner(other)).toHaveAttribute(
-      'data-outcome',
-      expectedOutcome(testInfo.project.name, 'canvas-fingerprint'),
-    );
-    await expect(headline(other)).toHaveText(RECOGNISED);
-    await other.context().close();
+  test.describe('with the picture every test of this engine draws', () => {
+    // The server's count for that picture can run out between the two questions, once an hour.
+    test.describe.configure({ retries: 1 });
+
+    test("this engine's own picture is recognised across windows", async ({
+      page,
+      browser,
+      baseURL,
+    }, testInfo) => {
+      await draw(page);
+      await ask(page, 1);
+      const other = await otherWindow(browser, baseURL);
+      await draw(other);
+      await ask(other, 1);
+      await expect(runner(other)).toHaveAttribute(
+        'data-outcome',
+        expectedOutcome(testInfo.project.name, 'canvas-fingerprint'),
+      );
+      await expect(headline(other)).toHaveText(RECOGNISED);
+      await other.context().close();
+    });
   });
 
   test('the last step leads on to the dossier', async ({ page }) => {

@@ -65,6 +65,8 @@ export interface ExperimentResult<TReadout> {
   continueAt?: string;
   /** Set when the visitor may take one more step now: its name. The page shows a second button for it. */
   offers?: string;
+  /** Set by a failed run that may still have changed something: the state to keep for the next run. */
+  remember?: TechniqueState;
 }
 
 export interface CollectorContext {

@@ -203,6 +203,9 @@ export class ExperimentRunner {
         this.dossier.releaseRun(id);
       }
       this.shownRun.set({ result, readout: technique.readout });
+      if (result.outcome.kind === 'failed' && result.remember) {
+        this.dossier.remember(id, result.remember);
+      }
       this.dossier.record({
         techniqueId: id,
         step: stepOf(id),
