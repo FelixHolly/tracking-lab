@@ -91,7 +91,7 @@ test('forget everything still clears the browser when the server is down', async
   await page.getByRole('button', { name: 'Forget everything now' }).click();
   await expect(
     page.getByText(
-      'Removed from this browser. Our server could not be reached',
+      'Your dossier is gone, but not every deletion could be confirmed.',
     ),
   ).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);

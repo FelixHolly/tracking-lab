@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { TechniqueId } from '../techniques/technique-id';
 import { DossierStore } from './dossier-store';
+import { RunsInFlight } from './runs-in-flight';
 
 export type CleanupLoader = () => Promise<
   (
@@ -19,9 +20,14 @@ const TIMEOUT_MS = 10_000;
 export class ForgetService {
   private readonly dossier = inject(DossierStore);
   private readonly cleanups = inject(TECHNIQUE_CLEANUPS);
+  private readonly runsInFlight = inject(RunsInFlight);
 
   /** Resolves to the techniques whose records, on the server or in the browser, could not be confirmed as deleted. */
   async forgetEverything(): Promise<readonly TechniqueId[]> {
+    // A run that ended after this would write what the visitor has just asked to be forgotten.
+    if (!this.runsInFlight.idle) {
+      await this.runsInFlight.settled();
+    }
     const known = [
       ...this.dossier.entries(),
       ...Object.entries(this.dossier.heldRuns()).map(([id, state]) => ({

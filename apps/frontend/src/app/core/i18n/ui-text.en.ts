@@ -117,7 +117,7 @@ export const UI_TEXT_EN = {
     button: 'Forget everything now',
     done: 'Everything is forgotten. Cookies from the demo sites mean nothing now and expire within the hour.',
     partial:
-      'Removed from this browser. Our server could not be reached, so its records expire on their own within 60 minutes.',
+      'Your dossier is gone, but not every deletion could be confirmed. Anything left on our server is deleted within 60 minutes, and anything left in this browser is ignored after that time.',
   },
   pages: {
     navigation: 'About this site',

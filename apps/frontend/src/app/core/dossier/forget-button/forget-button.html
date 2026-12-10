@@ -8,7 +8,7 @@
   {{ text().forget.button }}
 </button>
 }
-<p class="message" aria-live="polite">
+<p #message class="message" tabindex="-1" aria-live="polite">
   @if (!hasEntries()) { @switch (forgotten()) { @case ('done') { {{
   text().forget.done }} } @case ('partial') { {{ text().forget.partial }} } } }
 </p>

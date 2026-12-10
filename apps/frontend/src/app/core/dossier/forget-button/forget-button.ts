@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { LocaleService } from '../../i18n/locale.service';
 import { DossierStore } from '../dossier-store';
@@ -21,6 +23,8 @@ type Forgotten = 'done' | 'partial';
 export class ForgetButton {
   private readonly dossier = inject(DossierStore);
   private readonly forgetService = inject(ForgetService);
+  private readonly message =
+    viewChild.required<ElementRef<HTMLElement>>('message');
 
   protected readonly text = inject(LocaleService).text;
   // Steps 2 and 7 leave a number in the browser that an earlier tab may have put there.
@@ -45,6 +49,8 @@ export class ForgetButton {
       const failed = await this.forgetService.forgetEverything();
       this.leftovers.set(false);
       this.forgotten.set(failed.length > 0 ? 'partial' : 'done');
+      // The button is about to leave the page; focus must not be left on nothing.
+      this.message().nativeElement.focus();
     } finally {
       this.busy.set(false);
     }

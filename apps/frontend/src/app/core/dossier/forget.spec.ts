@@ -3,6 +3,7 @@ import { TechniqueId } from '../techniques/technique-id';
 import { DossierStore } from './dossier-store';
 import { ETAG_ENTRY, REQUEST_ENTRY, seedDossier } from './dossier-testing';
 import { CleanupLoader, ForgetService, TECHNIQUE_CLEANUPS } from './forget';
+import { RunsInFlight } from './runs-in-flight';
 
 describe('ForgetService', () => {
   beforeEach(() => {
@@ -34,6 +35,43 @@ describe('ForgetService', () => {
     });
     expect(await service.forgetEverything()).toEqual([]);
     expect(seen).toEqual({ 'request-data': {}, etag: ETAG_ENTRY.state });
+  });
+
+  it('waits for a run in flight, so that nothing is written after forgetting', async () => {
+    seedDossier(ETAG_ENTRY);
+    const seen: unknown[] = [];
+    const { service, dossier } = setUp({
+      etag: async () => async (state) => {
+        seen.push(state);
+      },
+    });
+    let finish!: () => void;
+    const run = new Promise<void>((done) => (finish = done)).then(() =>
+      dossier.record({ ...ETAG_ENTRY, state: { token: 'written-late' } }),
+    );
+    TestBed.inject(RunsInFlight).track(run);
+
+    const forgetting = service.forgetEverything();
+    await new Promise((done) => setTimeout(done));
+    expect(seen).toEqual([]);
+    expect(dossier.entries().length).toBe(1);
+
+    finish();
+    expect(await forgetting).toEqual([]);
+    expect(seen).toEqual([{ token: 'written-late' }]);
+    expect(dossier.entries()).toEqual([]);
+  });
+
+  it('forgets all the same when a run in flight fails', async () => {
+    seedDossier(ETAG_ENTRY);
+    const { service, dossier } = setUp({
+      etag: async () => async () => undefined,
+    });
+    const failing = Promise.reject(new Error('broken run'));
+    failing.catch(() => undefined);
+    TestBed.inject(RunsInFlight).track(failing);
+    expect(await service.forgetEverything()).toEqual([]);
+    expect(dossier.entries()).toEqual([]);
   });
 
   it('clears the dossier afterwards', async () => {

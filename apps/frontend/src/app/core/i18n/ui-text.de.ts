@@ -117,7 +117,7 @@ export const UI_TEXT_DE = {
     button: 'Jetzt alles vergessen',
     done: 'Alles ist vergessen. Cookies der Demo-Seiten bedeuten jetzt nichts mehr und verfallen innerhalb einer Stunde.',
     partial:
-      'Aus diesem Browser entfernt. Unser Server war nicht erreichbar, seine Einträge verfallen von selbst innerhalb von 60 Minuten.',
+      'Dein Dossier ist weg, aber nicht jede Löschung ließ sich bestätigen. Was auf unserem Server übrig ist, wird innerhalb von 60 Minuten gelöscht, und was in diesem Browser übrig ist, wird danach nicht mehr beachtet.',
   },
   pages: {
     navigation: 'Über diese Website',

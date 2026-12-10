@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DossierStore } from '../../../core/dossier/dossier-store';
+import { RunsInFlight } from '../../../core/dossier/runs-in-flight';
 import { FORMAT_LOCALE } from '../../../core/i18n/locale';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { TechniqueId } from '../../../core/techniques/technique-id';
@@ -59,6 +60,7 @@ export class ExperimentRunner {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly leavePage = inject(LEAVE_PAGE);
+  private readonly runsInFlight = inject(RunsInFlight);
   private readonly runButton =
     viewChild.required<ElementRef<HTMLButtonElement>>('runButton');
 
@@ -147,14 +149,21 @@ export class ExperimentRunner {
     });
   }
 
-  protected async run(
+  protected run(
     returnedRun: string | null = null,
     action: string | null = null,
   ): Promise<void> {
     if (this.running()) {
-      return;
+      return Promise.resolve();
     }
     this.running.set(true);
+    return this.runsInFlight.track(this.perform(returnedRun, action));
+  }
+
+  private async perform(
+    returnedRun: string | null,
+    action: string | null,
+  ): Promise<void> {
     const id = this.entry().definition.id;
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);

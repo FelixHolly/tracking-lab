@@ -49,14 +49,29 @@ describe('ForgetButton', () => {
     expect(host.querySelector('button')).toBeNull();
   });
 
-  it('says so when the server could not be reached', async () => {
+  it('moves focus to the message, because the button is gone', async () => {
+    seedDossier(ETAG_ENTRY);
+    const host = await render(async () => undefined);
+    document.body.append(host);
+    try {
+      host.querySelector('button')?.focus();
+      await press(host);
+      expect(document.activeElement).toBe(
+        host.querySelector('[aria-live="polite"]'),
+      );
+    } finally {
+      host.remove();
+    }
+  });
+
+  it('says so when a deletion could not be confirmed', async () => {
     seedDossier(ETAG_ENTRY);
     const host = await render(async () => {
       throw new Error('offline');
     });
     await press(host);
     expect(host.querySelector('[aria-live="polite"]')?.textContent).toContain(
-      'Removed from this browser. Our server could not be reached',
+      'Your dossier is gone, but not every deletion could be confirmed.',
     );
     expect(sessionStorage.getItem('dossier')).toBeNull();
   });

@@ -7,6 +7,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DossierStore } from '../../../core/dossier/dossier-store';
+import { RunsInFlight } from '../../../core/dossier/runs-in-flight';
 import { ETAG_CONTENT_DE } from '../etag/etag.content.de';
 import { ETAG_CONTENT_EN } from '../etag/etag.content.en';
 import { ETAG_DEFINITION } from '../etag/etag.definition';
@@ -166,6 +167,25 @@ describe('ExperimentRunner', () => {
     );
     expect(host.querySelectorAll('.disclosure li').length).toBe(
       ETAG_CONTENT_EN.disclosure.length,
+    );
+  });
+
+  it('counts as a run in flight until its result is recorded', async () => {
+    const pending = deferred<ExperimentResult<unknown>>();
+    const host = await render(entryWith(() => pending.promise));
+    button(host).click();
+    await settle();
+    let settled = false;
+    const waiting = TestBed.inject(RunsInFlight)
+      .settled()
+      .then(() => (settled = true));
+    await settle();
+    expect(settled).toBe(false);
+
+    pending.resolve(EXPOSED);
+    await waiting;
+    expect(TestBed.inject(DossierStore).entryFor('etag')?.state).toEqual(
+      EXPOSED.state,
     );
   });
 
