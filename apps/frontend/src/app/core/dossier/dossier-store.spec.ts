@@ -61,24 +61,6 @@ describe('DossierStore', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
-  it('remembers a new state for a technique that has an entry', () => {
-    const store = freshStore();
-    store.record(entry());
-    store.remember('etag', { token: 'changed' });
-    const remembered = entry({ state: { token: 'changed' } });
-    expect(store.entryFor('etag')).toEqual(remembered);
-    expect(JSON.parse(sessionStorage.getItem('dossier') ?? '[]')).toEqual([
-      remembered,
-    ]);
-  });
-
-  it('remembers nothing for a technique that never ran', () => {
-    const store = freshStore();
-    store.remember('etag', { token: 'changed' });
-    expect(store.entries()).toEqual([]);
-    expect(sessionStorage.getItem('dossier')).toBeNull();
-  });
-
   it('restores from storage', () => {
     freshStore().record(entry());
     expect(freshStore().entries()).toEqual([entry()]);

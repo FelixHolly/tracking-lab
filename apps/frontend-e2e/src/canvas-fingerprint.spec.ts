@@ -44,6 +44,37 @@ function apiCalls(page: Page): { path: string; body: string | null }[] {
   return calls;
 }
 
+/** Asks the server and resolves to the start of the count the answer belongs to. */
+async function countAskedOf(
+  page: Page,
+  sentFromThisTab: number,
+): Promise<number> {
+  const answered = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(SIGHTINGS) &&
+      response.request().method() === 'POST',
+  );
+  await ask(page, sentFromThisTab);
+  const { since } = (await (await answered).json()) as { since: number };
+  return since;
+}
+
+/**
+ * Every test of an engine shares the count of its picture. If that count ran out between the two
+ * questions, the first window asks again and is the one that must be recognised.
+ */
+async function witnessOf(
+  first: Page,
+  second: Page,
+  sameCount: boolean,
+): Promise<Page> {
+  if (sameCount) {
+    return second;
+  }
+  await ask(first, 2);
+  return first;
+}
+
 test.describe('the canvas fingerprint experiment', () => {
   test('drawing shows the picture and sends nothing', async ({ page }) => {
     const calls = apiCalls(page);
@@ -120,27 +151,23 @@ test.describe('the canvas fingerprint experiment', () => {
     await other.context().close();
   });
 
-  test.describe('with the picture every test of this engine draws', () => {
-    // The server's count for that picture can run out between the two questions, once an hour.
-    test.describe.configure({ retries: 1 });
-
-    test("this engine's own picture is recognised across windows", async ({
-      page,
-      browser,
-      baseURL,
-    }, testInfo) => {
-      await draw(page);
-      await ask(page, 1);
-      const other = await otherWindow(browser, baseURL);
-      await draw(other);
-      await ask(other, 1);
-      await expect(runner(other)).toHaveAttribute(
-        'data-outcome',
-        expectedOutcome(testInfo.project.name, 'canvas-fingerprint'),
-      );
-      await expect(headline(other)).toHaveText(RECOGNISED);
-      await other.context().close();
-    });
+  test("this engine's own picture is recognised across windows", async ({
+    page,
+    browser,
+    baseURL,
+  }, testInfo) => {
+    await draw(page);
+    const first = await countAskedOf(page, 1);
+    const other = await otherWindow(browser, baseURL);
+    await draw(other);
+    const second = await countAskedOf(other, 1);
+    const witness = await witnessOf(page, other, first === second);
+    await expect(runner(witness)).toHaveAttribute(
+      'data-outcome',
+      expectedOutcome(testInfo.project.name, 'canvas-fingerprint'),
+    );
+    await expect(headline(witness)).toHaveText(RECOGNISED);
+    await other.context().close();
   });
 
   test('the last step leads on to the dossier', async ({ page }) => {

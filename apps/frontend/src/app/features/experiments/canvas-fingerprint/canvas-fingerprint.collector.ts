@@ -53,7 +53,7 @@ export const collectCanvasFingerprint: Collector<
       state,
     );
   } catch {
-    return { ...failed(state), remember: withUnanswered(state, picture.first) };
+    return failed(state);
   }
 };
 
@@ -160,10 +160,7 @@ function compared(
   // The server starts a new count when the old one has run out, so sightings are kept per count.
   const count = `${picture.first}@${since}`;
   const own = sightingsIn(state[count]);
-  const lost = unanswered(state, picture.first);
-  // A question whose answer never arrived may have been counted, so it cannot prove anything.
-  const doubtful = lost && lost.at >= since ? lost.asks : 0;
-  const seenElsewhere = Math.max(0, seenBefore - own - doubtful);
+  const seenElsewhere = Math.max(0, seenBefore - own);
   const recognised = seenElsewhere > 0 || state['recognised'] === picture.first;
   return {
     outcome: {
@@ -178,7 +175,7 @@ function compared(
     readout: readoutOf(picture, seenElsewhere, own + 1),
     facts: recognised ? [identifier(picture.first)] : [],
     state: {
-      ...(lost && lost.at < since ? withoutUnanswered(state) : state),
+      ...state,
       [count]: String(own + 1),
       ...(recognised ? { recognised: picture.first } : {}),
     },
@@ -245,33 +242,6 @@ function readoutOf(
     seenElsewhere,
     seenFromThisTab,
   };
-}
-
-const UNANSWERED = /^([0-9a-f]{64})@(\d+)@(\d+)$/;
-
-function unanswered(
-  state: TechniqueState,
-  fingerprint: string,
-): { at: number; asks: number } | null {
-  const [, picture, at, asks] =
-    UNANSWERED.exec(state['unanswered'] ?? '') ?? [];
-  return picture === fingerprint
-    ? { at: Number(at), asks: Number(asks) }
-    : null;
-}
-
-function withUnanswered(
-  state: TechniqueState,
-  fingerprint: string,
-): TechniqueState {
-  const asks = (unanswered(state, fingerprint)?.asks ?? 0) + 1;
-  return { ...state, unanswered: `${fingerprint}@${Date.now()}@${asks}` };
-}
-
-function withoutUnanswered(state: TechniqueState): TechniqueState {
-  return Object.fromEntries(
-    Object.entries(state).filter(([key]) => key !== 'unanswered'),
-  );
 }
 
 function ownSightings(fingerprint: string, state: TechniqueState): number {

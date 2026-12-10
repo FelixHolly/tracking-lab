@@ -269,21 +269,6 @@ describe('ExperimentRunner', () => {
     expect(button(host).textContent?.trim()).toBe('Run this on my browser');
   });
 
-  it('keeps what a failed run asks to be remembered, and nothing else of it', async () => {
-    const results = [EXPOSED, { ...FAILED, remember: { token: 'doubt' } }];
-    const host = await render(entryWith(async () => results.shift() ?? FAILED));
-    await press(host);
-    await press(host);
-    expect(host.getAttribute('data-outcome')).toBe('failed');
-    const entry = TestBed.inject(DossierStore).entryFor('etag');
-    expect(entry?.outcome).toBe('exposed');
-    expect(entry?.facts).toEqual(EXPOSED.facts);
-    expect(entry?.state).toEqual({ token: 'doubt' });
-
-    await press(host);
-    expect(contexts[2].state).toEqual({ token: 'doubt' });
-  });
-
   it('counts a collector that throws as failed', async () => {
     const host = await render(
       entryWith(async () => {

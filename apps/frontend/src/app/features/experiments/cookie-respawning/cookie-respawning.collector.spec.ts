@@ -428,8 +428,28 @@ describe('collectCookieRespawning', () => {
     const first = await press();
     emptyJar();
     cookieWrites.mockImplementation(() => undefined);
-    const { outcome } = await press(first.state);
+    const { outcome, readout } = await press(first.state);
     expect(outcome).toEqual({ kind: 'inconclusive', reason: 'cookie-refused' });
+    expect(readout?.copies).toEqual(['storage', 'database']);
+    expect(inStorage()?.id).toBe(first.state['id']);
+    expect((await inDatabase())?.id).toBe(first.state['id']);
+  });
+
+  it('leaves the copy alone that another tab wrote meanwhile', async () => {
+    const theirs = { id: OLD, storedAt: ago(1) };
+    cookieWrites.mockImplementation(() => undefined);
+    const write = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key: string,
+    ) {
+      write.call(this, key, JSON.stringify(theirs));
+    });
+    const { outcome, readout } = await press();
+    expect(outcome.reason).toBe('cookie-refused');
+    expect(inStorage()).toEqual(theirs);
+    expect(await inDatabase()).toBeNull();
+    expect(readout?.copies).toEqual(['storage']);
   });
 
   it('ignores a malformed copy', async () => {

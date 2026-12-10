@@ -106,8 +106,8 @@ async function visit(state: TechniqueState): Promise<Result> {
       );
     }
     // A copy left behind would later "bring back" a cookie that never existed.
-    await eraseCopies();
-    return cookieRefused([]);
+    await eraseCopiesOf(fresh.id);
+    return cookieRefused(await storesWithACopy());
   }
   const now = { moment: 'now', cookie: line(fresh.id) } as const;
   if (copies.length === 0) {
@@ -224,21 +224,24 @@ async function writeCopies(copy: Copy): Promise<void> {
   }
 }
 
-async function eraseCopies(): Promise<void> {
+// Only this number's copies: another tab may have written its own in the same moment.
+async function eraseCopiesOf(id: string): Promise<void> {
   try {
-    localStorage.removeItem(COPIES);
+    if (readStorage()?.id === id) {
+      localStorage.removeItem(COPIES);
+    }
   } catch {
     // No storage, no copy.
   }
   try {
     const database = await openDatabase();
     try {
-      await answer(
-        database
-          .transaction('kept', 'readwrite')
-          .objectStore('kept')
-          .delete('id'),
-      );
+      const kept = database
+        .transaction('kept', 'readwrite')
+        .objectStore('kept');
+      if (valid(await answer(kept.get('id')))?.id === id) {
+        await answer(kept.delete('id'));
+      }
     } finally {
       database.close();
     }

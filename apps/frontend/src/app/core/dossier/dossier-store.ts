@@ -56,21 +56,6 @@ export class DossierStore {
     );
   }
 
-  /** Replaces what a technique keeps between runs and leaves its recorded result as it is. */
-  remember(id: TechniqueId, state: TechniqueState): void {
-    if (!this.entryFor(id)) {
-      return;
-    }
-    this.recorded.update((entries) =>
-      entries.map((entry) =>
-        entry.techniqueId === id ? { ...entry, state } : entry,
-      ),
-    );
-    this.withStorage((storage) =>
-      storage.setItem(STORAGE_KEY, JSON.stringify(this.recorded())),
-    );
-  }
-
   heldRun(id: TechniqueId): TechniqueState | undefined {
     return this.held()[id];
   }
